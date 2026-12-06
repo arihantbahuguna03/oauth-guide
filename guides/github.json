@@ -1,0 +1,188 @@
+{
+  "app": "GitHub",
+  "developer_portal_url": "https://github.com/settings/developers",
+  "verdict": "The easiest of the four. You create an OAuth app in developer settings and it works immediately, with no provider review to go public. The only real choice is OAuth app vs the newer, more granular GitHub App.",
+  "permission_levels": [
+    {
+      "level": "sign_in",
+      "example_scopes": [
+        "(no scope)",
+        "read:user",
+        "user:email"
+      ],
+      "tier": 1,
+      "main_gate": "Self-serve. Sign-in with no scope or basic user scopes needs no review",
+      "claim_ids": [
+        "gh1",
+        "gh2"
+      ]
+    },
+    {
+      "level": "read",
+      "example_scopes": [
+        "repo (read)",
+        "read:org",
+        "read:user"
+      ],
+      "tier": 1,
+      "main_gate": "Scopes are granted on user authorization; no provider review to read",
+      "claim_ids": [
+        "gh3"
+      ]
+    },
+    {
+      "level": "write",
+      "example_scopes": [
+        "repo",
+        "workflow",
+        "admin:repo_hook"
+      ],
+      "tier": 1,
+      "main_gate": "Write scopes also self-serve; the user consents on the authorization screen",
+      "claim_ids": [
+        "gh3",
+        "gh4"
+      ]
+    }
+  ],
+  "time": {
+    "hands_on": "~10 min to a working OAuth app",
+    "hands_on_status": "estimated",
+    "waiting": "None for a working app. Only a Marketplace listing (optional) is reviewed by GitHub",
+    "waiting_status": "documented"
+  },
+  "have_ready": [
+    "A GitHub account",
+    "Your app's homepage URL",
+    "An authorization callback URL (OAuth apps allow only one; GitHub Apps allow several)"
+  ],
+  "steps": [
+    {
+      "who": "Agent",
+      "text": "Decide OAuth app vs GitHub App: GitHub recommends GitHub Apps for fine-grained, per-repository permissions and short-lived tokens",
+      "claim_ids": [
+        "gh5"
+      ]
+    },
+    {
+      "who": "You",
+      "text": "Go to Settings > Developer settings > OAuth Apps > New OAuth App",
+      "claim_ids": [
+        "gh1"
+      ]
+    },
+    {
+      "who": "You",
+      "text": "Set the homepage URL and the single authorization callback URL",
+      "claim_ids": [
+        "gh6"
+      ]
+    },
+    {
+      "who": "You",
+      "text": "Register the app and copy the client ID and client secret",
+      "claim_ids": [
+        "gh1"
+      ]
+    },
+    {
+      "who": "Agent",
+      "text": "Pick the minimal scopes the integration needs; broad scopes like repo grant full repository access",
+      "claim_ids": [
+        "gh4",
+        "gh7"
+      ]
+    },
+    {
+      "who": "You",
+      "text": "Test the authorization flow; the requested scopes are shown to the user on the consent screen",
+      "claim_ids": [
+        "gh2"
+      ]
+    },
+    {
+      "who": "You",
+      "text": "Optional: submit a GitHub Marketplace listing only if you want to be listed. The working app does not need it",
+      "claim_ids": [
+        "gh8"
+      ]
+    }
+  ],
+  "gotchas": [
+    "An OAuth app allows only one callback URL; a GitHub App allows several. Choosing OAuth can force a redesign later",
+    "OAuth scopes are coarse: repo grants full read/write to all of a user's repositories, public and private",
+    "GitHub Apps use fine-grained permissions and short-lived tokens, and are the recommended path for most new integrations"
+  ],
+  "if_blocked": [
+    "Scope too broad for review-conscious users: switch to a GitHub App with per-repository, fine-grained permissions",
+    "Need multiple callback URLs or to act independently of a user: use a GitHub App, not an OAuth app",
+    "Org blocks the app: an organization owner must approve OAuth apps and GitHub App installations that need org access"
+  ],
+  "claims": [
+    {
+      "id": "gh1",
+      "text": "You create an OAuth app under Settings > Developer settings > OAuth Apps > New OAuth App",
+      "source_url": "https://docs.github.com/en/apps/oauth-apps/building-oauth-apps/creating-an-oauth-app",
+      "label": "sourced",
+      "check": "supported",
+      "check_note": "GitHub docs give these exact steps"
+    },
+    {
+      "id": "gh2",
+      "text": "Requested scopes are displayed to the user on the authorization form",
+      "source_url": "https://docs.github.com/en/apps/oauth-apps/building-oauth-apps/scopes-for-oauth-apps",
+      "label": "sourced",
+      "check": "supported",
+      "check_note": "Stated in the scopes-for-oauth-apps doc"
+    },
+    {
+      "id": "gh3",
+      "text": "Scopes limit access for OAuth tokens and do not grant permission beyond what the user already has",
+      "source_url": "https://docs.github.com/apps/oauth-apps/building-oauth-apps",
+      "label": "sourced",
+      "check": "supported",
+      "check_note": "Stated in building-oauth-apps"
+    },
+    {
+      "id": "gh4",
+      "text": "The repo scope grants full access to repositories including repository hooks",
+      "source_url": "https://docs.github.com/en/apps/oauth-apps/building-oauth-apps/scopes-for-oauth-apps",
+      "label": "sourced",
+      "check": "supported",
+      "check_note": "Stated in the scopes list"
+    },
+    {
+      "id": "gh5",
+      "text": "GitHub recommends GitHub Apps over OAuth apps: fine-grained permissions, per-repo access, short-lived tokens",
+      "source_url": "https://docs.github.com/en/apps/oauth-apps/building-oauth-apps/differences-between-github-apps-and-oauth-apps",
+      "label": "sourced",
+      "check": "supported",
+      "check_note": "Stated in the differences doc"
+    },
+    {
+      "id": "gh6",
+      "text": "An OAuth app can have only one callback URL, unlike a GitHub App",
+      "source_url": "https://docs.github.com/en/apps/oauth-apps/building-oauth-apps/creating-an-oauth-app",
+      "label": "sourced",
+      "check": "supported",
+      "check_note": "Noted in creating-an-oauth-app"
+    },
+    {
+      "id": "gh7",
+      "text": "Best practice is to request only the minimal scopes the app needs",
+      "source_url": "https://docs.github.com/en/apps/oauth-apps/building-oauth-apps/best-practices-for-creating-an-oauth-app",
+      "label": "sourced",
+      "check": "supported",
+      "check_note": "Stated in best-practices doc"
+    },
+    {
+      "id": "gh8",
+      "text": "A working OAuth app needs no GitHub review; only an optional Marketplace listing is reviewed",
+      "source_url": "https://docs.github.com/en/apps/oauth-apps/building-oauth-apps/differences-between-github-apps-and-oauth-apps",
+      "label": "uncertain",
+      "check": "unsupported",
+      "check_note": "Docs describe self-serve creation but do not state a single explicit 'no review' line; inferred from the absence of any review gate for non-listed apps"
+    }
+  ],
+  "_managed": "Yes"
+}

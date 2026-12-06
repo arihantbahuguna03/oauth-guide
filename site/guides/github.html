@@ -1,0 +1,268 @@
+<!doctype html><html lang=en><head><meta charset=utf-8><meta name=viewport content='width=device-width,initial-scale=1'><title>GitHub OAuth guide</title><style>
+:root{
+  --bg:#ffffff; --panel:#ffffff; --panel2:#f6f6f4; --line:#e4e4e0; --line2:#111111;
+  --ink:#0a0a0a; --muted:#56565a; --muted2:#8a8a8f; --accent:#1a1aff; --accent2:#1a1aff;
+  --mono:"SF Mono",ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+}
+*{box-sizing:border-box}
+::selection{background:var(--accent);color:#fff}
+::-moz-selection{background:var(--accent);color:#fff}
+body{margin:0;background:var(--bg);color:var(--ink);
+  font:15px/1.6 ui-sans-serif,-apple-system,BlinkMacSystemFont,"Segoe UI",Inter,Helvetica,sans-serif;
+  -webkit-font-smoothing:antialiased}
+a{color:inherit;text-decoration:none}
+.wrap{max-width:1100px;margin:0 auto;padding:0 28px}
+header{border-bottom:1px solid var(--line);background:var(--bg);position:sticky;top:0;z-index:10}
+.hrow{display:flex;align-items:center;justify-content:space-between;height:66px}
+.logo{font-weight:700;letter-spacing:-.02em;font-size:19px}
+.logo span{color:var(--accent)}
+nav a{color:var(--muted);font-family:var(--mono);font-size:12.5px;text-transform:uppercase;letter-spacing:.04em;margin-left:26px;font-weight:500}
+nav a:hover,nav a.on{color:var(--ink)}
+.hero{padding:88px 0 56px;border-bottom:1px solid var(--line)}
+.hero h1{font-size:52px;line-height:1.04;letter-spacing:-.03em;margin:0 0 20px;max-width:820px;font-weight:700}
+.hero p{color:var(--muted);font-size:18px;max-width:580px;margin:0 0 32px;line-height:1.55}
+.search{display:flex;gap:0;max-width:560px;border:1px solid var(--line2)}
+.search input{flex:1;background:var(--bg);border:0;color:var(--ink);
+  padding:15px 17px;font-size:15px;outline:none}
+.search input::placeholder{color:var(--muted2)}
+.search button{background:var(--ink);color:#fff;border:0;border-left:1px solid var(--line2);
+  padding:0 24px;font-family:var(--mono);font-weight:500;font-size:13px;text-transform:uppercase;letter-spacing:.04em;cursor:pointer;transition:background .15s}
+.search button:hover{background:var(--accent)}
+.search button:disabled{opacity:.5;cursor:default}
+.hint{color:var(--muted2);font-size:13px;margin-top:14px}
+.hint code{background:var(--panel2);padding:1px 6px;border:1px solid var(--line);color:var(--muted);font-family:var(--mono);font-size:12px}
+.demobtn{margin-top:22px;background:var(--bg);border:1px solid var(--line2);color:var(--ink);
+  padding:11px 18px;font-family:var(--mono);font-size:12.5px;text-transform:uppercase;letter-spacing:.04em;font-weight:500;cursor:pointer;display:inline-flex;
+  align-items:center;gap:10px;transition:background .15s,color .15s}
+.demobtn:hover{background:var(--ink);color:#fff}
+.demobtn:hover .playtri{border-left-color:#fff}
+.playtri{width:0;height:0;border-left:9px solid var(--ink);border-top:6px solid transparent;
+  border-bottom:6px solid transparent;display:inline-block}
+#dm-back{display:none;position:fixed;inset:0;background:rgba(10,10,10,.5);backdrop-filter:blur(3px);
+  z-index:100;align-items:center;justify-content:center;padding:24px}
+#dm-box{background:var(--bg);border:1px solid var(--line2);width:min(800px,100%);
+  overflow:hidden;box-shadow:0 24px 80px rgba(0,0,0,.25)}
+#dm-head{display:flex;align-items:center;justify-content:space-between;padding:11px 14px;
+  border-bottom:1px solid var(--line)}
+.dm-tabs{display:flex;gap:4px}
+.dm-tab{font-family:var(--mono);font-size:11.5px;text-transform:uppercase;letter-spacing:.03em;color:var(--muted);padding:6px 12px;cursor:pointer;
+  border:1px solid transparent;transition:all .15s}
+.dm-tab:hover{color:var(--ink)}
+.dm-tab.on{color:var(--ink);background:var(--panel2);border-color:var(--line)}
+#dm-x{cursor:pointer;color:var(--muted);font-size:20px;padding-left:10px}
+.dm-frame{position:relative;padding-top:60%;background:#0a0c11}
+.dm-frame iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+.dm-ph{padding:60px 30px;text-align:center;color:var(--muted);font-size:16px;line-height:1.7}
+.dm-ph span{display:block;margin-top:8px;font-size:13.5px;color:var(--muted2)}
+section{padding:52px 0}
+.eyebrow{font-family:var(--mono);text-transform:uppercase;letter-spacing:.08em;font-size:11.5px;color:var(--muted2);
+  font-weight:500;margin:0 0 22px;display:flex;align-items:center;gap:10px}
+.eyebrow:after{content:"";flex:1;height:1px;background:var(--line)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(318px,1fr));gap:0;border:1px solid var(--line);border-bottom:0}
+.card{background:var(--panel);border-right:1px solid var(--line);border-bottom:1px solid var(--line);padding:22px;
+  display:block;transition:background .14s}
+.card:hover{background:var(--panel2)}
+.card .top{display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:12px;gap:10px}
+.card h3{margin:0;font-size:18px;letter-spacing:-.01em;font-weight:650}
+.tag{font-family:var(--mono);font-size:10px;font-weight:500;padding:4px 8px;white-space:nowrap;text-transform:uppercase;letter-spacing:.03em;border:1px solid}
+.tag.live{color:#0a7d4b;border-color:#bfe8d4;background:#eefaf3}
+.tag.gap{color:#9a6a00;border-color:#f0dfb0;background:#fdf6e3}
+.card p{color:var(--muted);font-size:13.5px;margin:0 0 16px;min-height:40px;line-height:1.5}
+.levels{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;border-top:1px solid var(--line);padding-top:14px}
+.lvl{text-align:left}
+.lvl .k{font-family:var(--mono);font-size:10px;color:var(--muted2);text-transform:uppercase;letter-spacing:.04em}
+.tierpill{display:inline-flex;align-items:center;gap:6px;margin-top:6px;font-size:12.5px;font-weight:600;color:var(--ink)}
+.tnum{display:inline-flex;align-items:center;justify-content:center;width:18px;height:18px;
+  font-family:var(--mono);font-size:11px;font-weight:700;color:#fff}
+.lvl .nm{display:block;font-size:11px;color:var(--muted);margin-top:3px;line-height:1.3}
+.scale{display:grid;gap:0;max-width:760px;border:1px solid var(--line);border-bottom:0}
+.scale .row{display:flex;align-items:center;gap:14px;background:var(--panel);border-bottom:1px solid var(--line);padding:14px 16px}
+.scale .row .lead{display:flex;align-items:center;gap:9px;width:200px;flex-shrink:0}
+.scale .row .lead .nm{font-weight:650;font-size:13.5px}
+.scale .row .d{color:var(--muted);font-size:13.5px}
+/* guide page */
+.gwrap{max-width:760px;margin:0 auto;padding:48px 28px 100px;font-size:15.5px}
+.back{color:var(--muted);font-family:var(--mono);font-size:12px;text-transform:uppercase;letter-spacing:.03em}
+.back:hover{color:var(--accent)}
+.gtitle{font-size:36px;letter-spacing:-.03em;margin:18px 0 8px;font-weight:700}
+.gmeta{color:var(--muted);font-size:13.5px;margin-bottom:30px;line-height:1.6}
+.gmeta code{font-family:var(--mono);font-size:12.5px;color:var(--ink)}
+.pathbox{border:1px solid var(--line2);margin-bottom:30px}
+.pathbox.managed{border-left:4px solid #16a34a}
+.pathbox.gap{border-left:4px solid #ca8a04}
+.pb-head{padding:16px 20px;border-bottom:1px solid var(--line)}
+.pb-tag{display:block;font-family:var(--mono);font-size:12px;text-transform:uppercase;letter-spacing:.05em;font-weight:600}
+.pathbox.managed .pb-tag{color:#0a7d4b}
+.pathbox.gap .pb-tag{color:#9a6a00}
+.pb-sub{display:block;margin-top:5px;font-size:14.5px;color:var(--ink)}
+.pb-cols{display:grid;grid-template-columns:1fr 1fr;gap:0}
+.pb-col{padding:16px 20px}
+.pb-col:first-child{border-right:1px solid var(--line)}
+.pb-k{font-family:var(--mono);font-size:10.5px;text-transform:uppercase;letter-spacing:.04em;color:var(--muted2);font-weight:500;margin-bottom:10px}
+.pb-col ul{margin:0;padding-left:16px}
+.pb-col li{font-size:13px;line-height:1.5;margin-bottom:7px;color:var(--ink)}
+.pb-col li:last-child{margin-bottom:0}
+@media(max-width:640px){.pb-cols{grid-template-columns:1fr}.pb-col:first-child{border-right:0;border-bottom:1px solid var(--line)}}
+.verdict{background:var(--panel2);border:1px solid var(--line);border-left:3px solid var(--accent);
+  padding:20px 22px;font-size:17px;line-height:1.55;margin-bottom:38px}
+.lvlbar{display:grid;grid-template-columns:repeat(3,1fr);gap:0;margin-bottom:32px;border:1px solid var(--line);border-right:0}
+.lvlcard{background:var(--panel);border-right:1px solid var(--line);padding:16px}
+.lvlcard .h{font-family:var(--mono);font-size:10px;color:var(--muted2);text-transform:uppercase;letter-spacing:.05em}
+.lvlcard .t{display:flex;align-items:center;gap:8px;font-size:15px;font-weight:650;margin:10px 0 3px}
+.lvlcard .nm{font-size:12px;color:var(--muted);font-weight:500}
+.lvlcard .g{font-size:12.5px;color:var(--muted);margin-top:6px;line-height:1.45}
+.gsec{margin:44px 0}
+.gsec h2{font-family:var(--mono);font-size:12px;text-transform:uppercase;letter-spacing:.08em;color:var(--ink);
+  margin:0 0 18px;font-weight:600;display:flex;align-items:center;gap:12px}
+.gsec h2:after{content:"";flex:1;height:1px;background:var(--line2);opacity:.25}
+.stephead{display:flex;align-items:center;justify-content:space-between}
+.stephead h2{margin:0;flex:1}
+.stephead h2:after{content:"";flex:1;height:1px;background:var(--line2);opacity:.25}
+.phead .cnt,.stephead .cnt{font-family:var(--mono);font-size:12.5px;font-weight:600;color:var(--ink);text-transform:none;letter-spacing:0}
+.progbar{height:6px;background:var(--panel2);border:1px solid var(--line);overflow:hidden;margin:12px 0 18px}
+#progfill{height:100%;width:0;background:var(--accent);transition:width .3s}
+#progdone{display:none;margin-top:14px;font-size:13.5px;color:#0a7d4b;background:#eefaf3;
+  border:1px solid #bfe8d4;padding:11px 14px}
+.steps{list-style:none;padding:0;margin:0}
+.steps li{position:relative;display:flex;gap:14px;align-items:flex-start;padding:14px 0;
+  border-bottom:1px solid var(--line);line-height:1.5}
+.steps li:last-child{border-bottom:0}
+.ckbox{flex-shrink:0;width:26px;height:26px;margin-top:1px;border:1.5px solid var(--line2);
+  cursor:pointer;display:flex;align-items:center;justify-content:center;transition:all .15s;background:var(--bg)}
+.ckbox:hover{border-color:var(--accent)}
+.steps li.sdone .ckbox{background:var(--accent);border-color:var(--accent)}
+.steps li.sdone .ckbox:after{content:"\2713";color:#fff;font-size:15px;font-weight:800}
+.stxt{flex:1}
+.steps li.sdone .stxt{opacity:.45;text-decoration:line-through;text-decoration-color:var(--muted2)}
+.steps li.sdone .stxt .who{text-decoration:none;display:inline-block}
+.who{font-family:var(--mono);font-size:9.5px;font-weight:600;padding:2px 7px;margin-right:9px;
+  vertical-align:middle;text-transform:uppercase;letter-spacing:.03em;border:1px solid}
+.who.agent{color:var(--accent);border-color:#c7c7ff;background:#f0f0ff}
+.who.you{color:var(--ink);border-color:var(--line);background:var(--panel2)}
+.bul{list-style:none;padding:0;margin:0}
+.bul li{padding:11px 0 11px 22px;position:relative;color:var(--ink);border-bottom:1px solid var(--line);line-height:1.5}
+.bul li:last-child{border-bottom:0}
+.bul li:before{content:"";position:absolute;left:3px;top:18px;width:5px;height:5px;background:var(--accent)}
+.chips{display:grid;grid-template-columns:1fr 1fr;gap:0;border:1px solid var(--line);border-right:0}
+.chip{font-size:14px;padding:14px 16px;background:var(--panel2);border-right:1px solid var(--line);color:var(--ink);display:flex;flex-direction:column;gap:5px}
+.chip .cl{font-family:var(--mono);font-size:10.5px;text-transform:uppercase;letter-spacing:.04em;color:var(--muted2);font-weight:500}
+.chip b{color:var(--ink);font-weight:600;line-height:1.4}
+.tbadge{display:inline-block;margin-top:7px;font-family:var(--mono);font-size:9.5px;text-transform:uppercase;letter-spacing:.03em;padding:2px 7px;border:1px solid;width:fit-content}
+.tbadge.doc{color:#0a7d4b;border-color:#bfe8d4;background:#eefaf3}
+.tbadge.est{color:#9a6a00;border-color:#f0dfb0;background:#fdf6e3}
+.tbadge.unk{color:var(--muted);border-color:var(--line);background:var(--panel2)}
+.ev{width:100%;border-collapse:collapse;font-size:12.5px;margin-top:8px}
+.ev th,.ev td{border:1px solid var(--line);padding:9px 11px;text-align:left;vertical-align:top}
+.ev th{background:var(--panel2);color:var(--muted);font-family:var(--mono);font-size:11px;text-transform:uppercase;letter-spacing:.03em;font-weight:500}
+.ev a{color:var(--accent);word-break:break-all}
+.pill{font-family:var(--mono);font-size:10px;font-weight:500;padding:2px 7px;text-transform:uppercase;letter-spacing:.02em;border:1px solid}
+.pill.Sourced{color:var(--accent);border-color:#c7c7ff;background:#f0f0ff}
+.pill.Uncertain{color:#9a6a00;border-color:#f0dfb0;background:#fdf6e3}
+.pill.Verified{color:#0a7d4b;border-color:#bfe8d4;background:#eefaf3}
+.ref{font-family:var(--mono);font-size:10.5px;color:var(--muted2)}
+#live{margin-top:22px;display:none}
+#live.on{display:block}
+.logbox{background:#0a0c11;border:1px solid var(--line2);padding:15px 17px;
+  font:12.5px/1.75 var(--mono);color:#9fb0c7;max-height:270px;overflow:auto}
+.logbox .s{color:#6ea8fe}
+footer{border-top:1px solid var(--line);color:var(--muted2);font-family:var(--mono);font-size:11.5px;line-height:1.7;padding:28px 0;margin-top:52px}
+#hb-btn{position:fixed;right:24px;bottom:24px;width:48px;height:48px;background:var(--ink);color:#fff;font-size:20px;font-weight:700;display:flex;align-items:center;justify-content:center;cursor:pointer;box-shadow:0 6px 24px rgba(0,0,0,.2);z-index:50;transition:background .15s}
+#hb-btn:hover{background:var(--accent)}
+#hb-panel{position:fixed;right:24px;bottom:84px;width:340px;max-width:calc(100vw - 48px);background:var(--bg);border:1px solid var(--line2);display:none;flex-direction:column;overflow:hidden;z-index:50;box-shadow:0 16px 54px rgba(0,0,0,.22)}
+#hb-head{display:flex;align-items:center;justify-content:space-between;padding:13px 15px;border-bottom:1px solid var(--line);font-weight:650;font-size:14px}
+#hb-x{cursor:pointer;color:var(--muted);font-size:18px}
+#hb-trial{font-size:11.5px;color:var(--muted2);padding:9px 15px;border-bottom:1px solid var(--line);line-height:1.45}
+#hb-log{padding:14px 15px;display:flex;flex-direction:column;gap:9px;max-height:300px;overflow:auto;font-size:13px;line-height:1.5}
+.hb-b{background:var(--panel2);border:1px solid var(--line);padding:9px 11px;align-self:flex-start;max-width:88%}
+.hb-u{background:var(--accent);color:#fff;padding:9px 11px;align-self:flex-end;max-width:88%;font-weight:500}
+#hb-chips{display:flex;flex-wrap:wrap;gap:6px;padding:0 15px 10px}
+.hb-chip{font-size:11.5px;background:var(--bg);border:1px solid var(--line);color:var(--muted);padding:5px 10px;cursor:pointer}
+.hb-chip:hover{border-color:var(--line2);color:var(--ink)}
+#hb-row{display:flex;gap:7px;padding:11px 13px;border-top:1px solid var(--line)}
+#hb-in{flex:1;background:var(--bg);border:1px solid var(--line2);color:var(--ink);padding:9px 11px;font-size:13px;outline:none}
+#hb-in:focus{border-color:var(--accent)}
+#hb-row button{background:var(--ink);color:#fff;border:0;padding:0 15px;font-family:var(--mono);font-size:11.5px;text-transform:uppercase;cursor:pointer}
+#hb-row button:hover{background:var(--accent)}
+</style></head><body><header><div class=wrap><div class=hrow><div class=logo>oauth<span>.guide</span></div><nav><a class="" href="../index.html">Guides</a><a class="" href="../pipeline.html">Supply pipeline</a><a class="" href="../accuracy.html">Evidence</a></nav></div></div></header>
+    <div class=gwrap>
+      <a class=back href="../index.html">&larr; All guides</a>
+      <h1 class=gtitle>GitHub</h1>
+      <div class=gmeta>Developer portal <code>https://github.com/settings/developers</code><br>
+        Composio managed app: <b style="color:var(--ink)">Yes</b> &middot; Checked by the agent against official docs</div>
+      <div class="pathbox managed"><div class=pb-head><span class=pb-tag>Composio manages this</span><span class=pb-sub>You may not need to register your own OAuth app at all</span></div><div class=pb-cols><div class=pb-col><div class=pb-k>The short path</div><ul><li>Connect GitHub through Composio with its managed app.</li><li>No app registration, no client credentials, no provider review for basic use.</li><li>Check the scopes and limits below so you know what the managed app can and cannot do.</li></ul></div><div class=pb-col><div class=pb-k>Bring your own app only if</div><ul><li>you need your own brand on the consent screen,</li><li>you need scopes the managed app does not cover,</li><li>or you need your own rate limits. Then follow the steps below.</li></ul></div></div></div>
+      <div class=verdict>The easiest of the four. You create an OAuth app in developer settings and it works immediately, with no provider review to go public. The only real choice is OAuth app vs the newer, more granular GitHub App.</div>
+      <div class=lvlbar><div class=lvlcard><div class=h>Sign-in</div><div class=t><span class="tnum" style="background:#16a34a">1</span><span class=nm>Instant</span></div><div class=g>Self-serve. Sign-in with no scope or basic user scopes needs no review</div></div><div class=lvlcard><div class=h>Read access</div><div class=t><span class="tnum" style="background:#16a34a">1</span><span class=nm>Instant</span></div><div class=g>Scopes are granted on user authorization; no provider review to read</div></div><div class=lvlcard><div class=h>Write access</div><div class=t><span class="tnum" style="background:#16a34a">1</span><span class=nm>Instant</span></div><div class=g>Write scopes also self-serve; the user consents on the authorization screen</div></div></div>
+      <div class=gsec><h2>Time to expect</h2>
+        <div class=chips>
+          <span class=chip><span class=cl>Hands-on work</span><b>~10 min to a working OAuth app</b><span class="tbadge est">Estimated, not guaranteed</span></span>
+          <span class=chip><span class=cl>Waiting on approval</span><b>None for a working app. Only a Marketplace listing (optional) is reviewed by GitHub</b><span class="tbadge doc">From docs</span></span>
+        </div></div>
+      <div class=gsec><h2>Have ready before you start</h2><ul class=bul><li>A GitHub account</li><li>Your app&#x27;s homepage URL</li><li>An authorization callback URL (OAuth apps allow only one; GitHub Apps allow several)</li></ul></div>
+      <div class=gsec><div class=stephead><h2>Your progress</h2>
+        <span id=prog-label class=muted>0 of 7 done</span></div>
+        <div class=progbar><div id=progfill></div></div>
+        <ol class=steps id=steplist><li data-step="0"><span class=ckbox onclick="tgStep(this)"></span><div class=stxt><span class="who agent">Agent</span>Decide OAuth app vs GitHub App: GitHub recommends GitHub Apps for fine-grained, per-repository permissions and short-lived tokens</div></li><li data-step="1"><span class=ckbox onclick="tgStep(this)"></span><div class=stxt><span class="who you">You</span>Go to Settings &gt; Developer settings &gt; OAuth Apps &gt; New OAuth App</div></li><li data-step="2"><span class=ckbox onclick="tgStep(this)"></span><div class=stxt><span class="who you">You</span>Set the homepage URL and the single authorization callback URL</div></li><li data-step="3"><span class=ckbox onclick="tgStep(this)"></span><div class=stxt><span class="who you">You</span>Register the app and copy the client ID and client secret</div></li><li data-step="4"><span class=ckbox onclick="tgStep(this)"></span><div class=stxt><span class="who agent">Agent</span>Pick the minimal scopes the integration needs; broad scopes like repo grant full repository access</div></li><li data-step="5"><span class=ckbox onclick="tgStep(this)"></span><div class=stxt><span class="who you">You</span>Test the authorization flow; the requested scopes are shown to the user on the consent screen</div></li><li data-step="6"><span class=ckbox onclick="tgStep(this)"></span><div class=stxt><span class="who you">You</span>Optional: submit a GitHub Marketplace listing only if you want to be listed. The working app does not need it</div></li></ol>
+        <div id=progdone>All steps checked off. Nice.</div></div>
+      <div class=gsec><h2>Gotchas</h2><ul class=bul><li>An OAuth app allows only one callback URL; a GitHub App allows several. Choosing OAuth can force a redesign later</li><li>OAuth scopes are coarse: repo grants full read/write to all of a user&#x27;s repositories, public and private</li><li>GitHub Apps use fine-grained permissions and short-lived tokens, and are the recommended path for most new integrations</li></ul></div>
+      <div class=gsec><h2>If you get blocked</h2><ul class=bul><li>Scope too broad for review-conscious users: switch to a GitHub App with per-repository, fine-grained permissions</li><li>Need multiple callback URLs or to act independently of a user: use a GitHub App, not an OAuth app</li><li>Org blocks the app: an organization owner must approve OAuth apps and GitHub App installations that need org access</li></ul></div>
+      <div class=gsec><h2>Composio angle</h2>
+        <div class=verdict style="border-left-color:var(--accent2);margin-bottom:0">Composio runs a managed app for this, so a developer can connect today without registering anything. Bring your own app only for custom branding, scopes or limits.</div></div>
+      <div class=gsec><h2>Claims &amp; evidence</h2>
+        <table class=ev><tr><th>#</th><th>Claim</th><th>Label</th><th>Fact-check</th><th>Source</th></tr><tr><td>gh1</td><td>You create an OAuth app under Settings &gt; Developer settings &gt; OAuth Apps &gt; New OAuth App</td><td><span class="pill Sourced">Sourced</span></td><td>supported</td><td><a href="https://docs.github.com/en/apps/oauth-apps/building-oauth-apps/creating-an-oauth-app" target=_blank>link</a></td></tr><tr><td>gh2</td><td>Requested scopes are displayed to the user on the authorization form</td><td><span class="pill Sourced">Sourced</span></td><td>supported</td><td><a href="https://docs.github.com/en/apps/oauth-apps/building-oauth-apps/scopes-for-oauth-apps" target=_blank>link</a></td></tr><tr><td>gh3</td><td>Scopes limit access for OAuth tokens and do not grant permission beyond what the user already has</td><td><span class="pill Sourced">Sourced</span></td><td>supported</td><td><a href="https://docs.github.com/apps/oauth-apps/building-oauth-apps" target=_blank>link</a></td></tr><tr><td>gh4</td><td>The repo scope grants full access to repositories including repository hooks</td><td><span class="pill Sourced">Sourced</span></td><td>supported</td><td><a href="https://docs.github.com/en/apps/oauth-apps/building-oauth-apps/scopes-for-oauth-apps" target=_blank>link</a></td></tr><tr><td>gh5</td><td>GitHub recommends GitHub Apps over OAuth apps: fine-grained permissions, per-repo access, short-lived tokens</td><td><span class="pill Sourced">Sourced</span></td><td>supported</td><td><a href="https://docs.github.com/en/apps/oauth-apps/building-oauth-apps/differences-between-github-apps-and-oauth-apps" target=_blank>link</a></td></tr><tr><td>gh6</td><td>An OAuth app can have only one callback URL, unlike a GitHub App</td><td><span class="pill Sourced">Sourced</span></td><td>supported</td><td><a href="https://docs.github.com/en/apps/oauth-apps/building-oauth-apps/creating-an-oauth-app" target=_blank>link</a></td></tr><tr><td>gh7</td><td>Best practice is to request only the minimal scopes the app needs</td><td><span class="pill Sourced">Sourced</span></td><td>supported</td><td><a href="https://docs.github.com/en/apps/oauth-apps/building-oauth-apps/best-practices-for-creating-an-oauth-app" target=_blank>link</a></td></tr><tr><td>gh8</td><td>A working OAuth app needs no GitHub review; only an optional Marketplace listing is reviewed</td><td><span class="pill Uncertain">Uncertain</span></td><td>unsupported: Docs describe self-serve creation but do not state a single explicit &#x27;no review&#x27; line; inferred from the absence of any review gate for non-listed apps</td><td><a href="https://docs.github.com/en/apps/oauth-apps/building-oauth-apps/differences-between-github-apps-and-oauth-apps" target=_blank>link</a></td></tr></table>
+      </div>
+    </div>
+    <script>
+    (function(){
+      var KEY='oauthguide:v2:'+location.pathname.split('/').pop();
+      var lis=Array.prototype.slice.call(document.querySelectorAll('#steplist li'));
+      var valid={};
+      lis.forEach(function(li){valid[li.getAttribute('data-step')]=true;});
+      var raw=[];
+      try{raw=JSON.parse(localStorage.getItem(KEY)||'[]');}catch(e){raw=[];}
+      // keep only ids that still exist on this page (drops stale state from old builds)
+      var done=raw.filter(function(i){return valid[i];});
+      function save(){localStorage.setItem(KEY,JSON.stringify(done));}
+      function paint(){
+        var total=lis.length,n=0;
+        lis.forEach(function(li){
+          var i=li.getAttribute('data-step');
+          if(done.indexOf(i)>=0){li.classList.add('sdone');n++;}else{li.classList.remove('sdone');}
+        });
+        document.getElementById('prog-label').textContent=n+' of '+total+' done';
+        document.getElementById('progfill').style.width=total?(100*n/total)+'%':'0';
+        // done message ONLY when every current step is checked
+        document.getElementById('progdone').style.display=(total>0&&n===total)?'block':'none';
+      }
+      window.tgStep=function(el){
+        var li=el.closest('li');var i=li.getAttribute('data-step');
+        var p=done.indexOf(i);
+        if(p>=0)done.splice(p,1);else done.push(i);
+        save();paint();
+      };
+      save();paint();
+    })();
+    </script><footer><div class=wrap>Built for the Composio APM take-home. Guides are agent-generated; every claim is sourced or marked uncertain, then fact-checked. Not affiliated with the providers named.</div></footer><div id=dm-back onclick="dmClose(event)"><div id=dm-box><div id=dm-head><div class=dm-tabs><span class=dm-tab data-src="../demo.html" onclick="dmSwitch(this)">Quick tour</span><span class=dm-tab data-src="../demo-full.html" onclick="dmSwitch(this)">Full walkthrough</span></div><span id=dm-x onclick="dmClose(event,true)">&times;</span></div><div class=dm-frame><iframe id=dm-iframe src="" frameborder=0 allow="autoplay; fullscreen" allowfullscreen></iframe></div><video id=dm-video controls style="display:none;width:100%;border-radius:0 0 16px 16px"></video></div></div><script>function dmSetTab(el){var ts=document.querySelectorAll(".dm-tab");for(var i=0;i<ts.length;i++)ts[i].classList.remove("on");if(el)el.classList.add("on");}function dmSwitch(el){dmSetTab(el);var f=document.getElementById("dm-iframe"),v=document.getElementById("dm-video");if(el.getAttribute("data-video")){f.style.display="none";f.src="";v.style.display="block";v.src=el.getAttribute("data-src");v.play();}else{v.style.display="none";v.pause();v.src="";f.style.display="block";f.src=el.getAttribute("data-src");}}function dmOpen(){document.getElementById("dm-back").style.display="flex";var ts=document.querySelectorAll(".dm-tab");if(ts.length)dmSwitch(ts[0]);}function dmClose(e,f){if(f||e.target.id==="dm-back"){document.getElementById("dm-back").style.display="none";document.getElementById("dm-iframe").src="";var v=document.getElementById("dm-video");v.pause();v.src="";}}</script><div id=hb-btn onclick="hbToggle()" title="Ask a question">?</div>
+<div id=hb-panel>
+  <div id=hb-head><span>Need a hand?</span><span id=hb-x onclick="hbToggle()">&times;</span></div>
+  <div id=hb-trial>Assistant (demo) &middot; here to help you understand how a guide works and what to do next.</div>
+  <div id=hb-log></div>
+  <div id=hb-chips></div>
+  <div id=hb-row><input id=hb-in placeholder="Type a question" onkeydown="if(event.key==='Enter')hbSend()"><button onclick="hbSend()">Send</button></div>
+</div>
+<script>
+const HB_QA=[
+ {k:["supply pipeline","pipeline","supply"],a:"The Supply pipeline page views the same guides as Composio's supply: which apps are live (have a managed OAuth app), which are a gap, and how healthy the evidence is. It is the ops view of the library, measured on supply and the health of supply, not usage."},
+ {k:["tier","difficulty","score","scored","how hard"],a:"Each app is scored 1 to 5, separately for sign-in, read and write. The tier is the highest gate you hit for the scopes you need: 1 instant, 2 works now but review to publish, 3 review required, 4 review plus a security audit, 5 gated behind a paid plan or partner programme."},
+ {k:["managed","composio managed","supply gap","gap"],a:"Composio managed means Composio already runs an approved OAuth app for it, so a developer can connect today without registering anything. Supply gap means no managed app exists yet, so every developer has to register and get their own approved."},
+ {k:["sourced","uncertain","verified","evidence","fact","fact-check","claim","accurate","trust"],a:"Every claim in a guide is labelled Sourced (found in official docs), Uncertain (could not be confirmed), or Verified (checked by hand). A second agent pass fact-checks each claim against its source and downgrades anything it cannot confirm. The Evidence page shows the full list."},
+ {k:["who does what","agent do","agent vs","live generation","generate a guide"],a:"Each guide step is tagged Agent or You. Agent steps are things the agent can research or draft for you; You steps need a human login, like creating the app or submitting it for review. You can also type any app into the search box and the agent researches and generates a guide live."},
+ {k:["time","how long","wait","approval"],a:"Each guide shows two times: hands-on work (the setup you do) and waiting (how long provider review or verification takes). These come from the provider's own docs where stated."},
+ {k:["what is this","what is oauth","about","purpose","oauth"],a:"Before an AI agent can act in an app like Gmail or Slack, someone has to register an OAuth app with that provider and often get it approved. This site tells a developer how hard that is, how long it takes, the exact steps, and where they will get blocked."}
+];
+const HB_CHIPS=["What is the supply pipeline?","How is difficulty scored?","What does Composio managed mean?","How do I know the guides are accurate?"];
+function hbToggle(){const p=document.getElementById('hb-panel');const open=p.style.display==='flex';p.style.display=open?'none':'flex';if(!open){hbInit();document.getElementById('hb-in').focus();}}
+function hbInit(){const l=document.getElementById('hb-log');if(l.dataset.init)return;l.dataset.init=1;hbBot("Hey! I can help you make sense of a guide, the tiers, or what to do next. Ask away, or tap one of these:");const c=document.getElementById('hb-chips');HB_CHIPS.forEach(function(t){const b=document.createElement('button');b.className='hb-chip';b.textContent=t;b.onclick=function(){document.getElementById('hb-in').value=t;hbSend();};c.appendChild(b);});}
+function hbBot(t){const l=document.getElementById('hb-log');const d=document.createElement('div');d.className='hb-b';d.textContent=t;l.appendChild(d);l.scrollTop=l.scrollHeight;}
+function hbUser(t){const l=document.getElementById('hb-log');const d=document.createElement('div');d.className='hb-u';d.textContent=t;l.appendChild(d);l.scrollTop=l.scrollHeight;}
+function hbSend(){const i=document.getElementById('hb-in');const q=i.value.trim();if(!q)return;hbUser(q);i.value='';const ql=q.toLowerCase();let best=null,score=0;for(const qa of HB_QA){let s=0;for(const k of qa.k){if(ql.indexOf(k)>=0)s+=k.length;}if(s>score){score=s;best=qa;}}setTimeout(function(){if(best&&score>=4){hbBot(best.a);}else{hbBot("Good question. That's outside what this demo covers right now, we're still expanding what I can help with. For now I'm best at the essentials: how a guide works, what the tiers mean, which apps are live, and how we check the facts. Try one of those.");}},250);}
+</script></body></html>
