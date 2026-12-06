@@ -17,7 +17,7 @@ Before an agent can act in Gmail, Slack or Shopify, someone has to register an O
 
 | Part | What it does |
 |---|---|
-| **Guide library** | Five ready-to-use guides (GitHub, Gmail, Slack, Shopify, Zoom), each with a managed-vs-bring-your-own decision up top, a per-permission difficulty rating, exact steps, and where you'll get blocked |
+| **Guide library** | Five ready-to-use guides: four hand-reviewed from the start (GitHub, Gmail, Slack, Shopify) plus Zoom, which the agent generated live and was then fact-checked against Zoom's own docs and added to the library. Each guide has a managed-vs-bring-your-own decision up top, a per-permission difficulty rating, exact steps, and where you'll get blocked. Apps generated on demand that have not been added stay separate and are labelled as freshly generated, not yet curated |
 | **Live generation** | Type any app the library doesn't have. A hosted agent researches the provider's official docs in real time, rates the tiers, drafts the guide, and runs a second fact-check pass, and you watch the steps stream, then land on the finished guide (demonstrated live for Notion and Linear) |
 | **Evidence page** | Every atomic claim across all guides, each labelled Sourced or Uncertain, then fact-checked supported / contradicted / unsupported against its cited source, with the source link |
 | **Supply pipeline** | The library viewed as Composio's supply function: what's live, what's a gap, and the health of the evidence. Every number is computed from the real guide records |
@@ -43,17 +43,9 @@ Why per permission level: Gmail sign-in is Tier 1, but reading mail is Tier 4. O
 
 The agent runs a second pass that re-checks every claim against its cited source and marks it supported, contradicted, or unsupported. Anything not supported is labelled **Uncertain** and is never allowed to appear as a confident instruction or a guaranteed timeline.
 
-Across the library guides, as of the last build:
+The current counts (claims checked, supported, contradicted, unsupported, and the pass rate) are computed at build time from the guide records and shown live on the [Evidence page](https://arihantbahuguna03.github.io/oauth-guide/accuracy.html). They are deliberately not duplicated here, so there is one source of truth and the number a reviewer sees is always the real one.
 
-| | Count |
-|---|---|
-| Atomic claims checked | 39 |
-| Supported | 35 |
-| Contradicted | 1 |
-| Unsupported | 3 |
-| **Pass rate** | **88%** |
-
-The contradicted and unsupported claims are shown on the Evidence page, not hidden. The point of the fact-check layer is that a wrong source gets flagged rather than published as fact. One example: a model run cited a weak source for "where you create a Slack app," so that claim is marked Uncertain even though it happens to be true. That's the system working as intended.
+The contradicted and unsupported claims are shown on the Evidence page, not hidden. The point of the fact-check layer is that a wrong source gets flagged rather than published as fact: a claim whose cited source does not actually support it is marked Uncertain and never rendered as a confident instruction or a guaranteed timeline.
 
 ## Honest limits
 
@@ -86,10 +78,6 @@ Cheapest supply wins to look at first: Composio already runs verified Google OAu
 ## Time spent
 
 ~7 hours, roughly 2h on the agent/engine, 1.5h on the guides and fact-checking, 1.5h on the site and design, 1h on live-generation deploy (GitHub Pages + Render), 1h on the demo, evidence and supply-pipeline views.
-
-## About me
-
-<!-- Arihant: 2-3 lines in your own words: why this role, and 2-3 things you've built or automated with AI recently (personal projects). Replace this comment before submitting. -->
 
 ---
 
