@@ -226,17 +226,21 @@ def build_accuracy():
             note = html.escape(c.get("check_note", "") or "")
             src = (f'<a href="{html.escape(c["source_url"])}" target=_blank>source</a>'
                    if c.get("source_url") else '<span class=ns>no source</span>')
+            # verdict bucket for filtering: supported vs needs-attention
+            bucket = "ok" if chk == "supported" else "attn"
             rows_html += (
-                f'<tr><td class=app>{app}</td>'
+                f'<tr data-app="{app}" data-v="{bucket}"><td class=app>{app}</td>'
                 f'<td>{html.escape(c.get("text",""))}</td>'
                 f'<td><span class="pill {lab}">{lab}</span></td>'
                 f'<td><span class="vd {verdict_cls}">{html.escape(chk)}</span></td>'
-                f'<td class=note>{note or "&mdash;"}</td>'
+                f'<td class=note>{note or "n/a"}</td>'
                 f'<td>{src}</td></tr>'
             )
     pct = round(100 * supported / total) if total else 0
     today = _dt.date.today().isoformat()
     n_guides = len(guides)
+    app_names = [html.escape(g["app"]) for g in guides]
+    app_chips = ''.join(f'<button class=chip data-fapp="{a}">{a}</button>' for a in app_names)
     style = ("<style>.acc{max-width:980px;margin:0 auto}"
              ".acc .mt{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:0;margin:20px 0;border:1px solid var(--line);border-right:0}"
              ".acc .m{background:var(--panel);border-right:1px solid var(--line);padding:16px}"
@@ -251,7 +255,7 @@ def build_accuracy():
              ".vd.ok{color:#0a7d4b;border-color:#bfe8d4;background:#eefaf3}"
              ".vd.bad{color:#b42318;border-color:#f3c0bb;background:#fdeeec}"
              ".vd.warn{color:#9a6a00;border-color:#f0dfb0;background:#fdf6e3}"
-             ".acc .how{color:var(--muted);max-width:640px;line-height:1.6;margin:4px 0 2px}</style>")
+             ".acc .how{color:var(--muted);max-width:640px;line-height:1.6;margin:4px 0 2px}"".fbar{display:flex;flex-wrap:wrap;gap:16px;align-items:center;margin:18px 0 2px}"".fgrp{display:flex;gap:6px;align-items:center;flex-wrap:wrap}"".fgrp .fl{font-family:var(--mono);font-size:10.5px;text-transform:uppercase;letter-spacing:.04em;color:var(--muted2);margin-right:2px}"".chip{font-family:var(--mono);font-size:11px;padding:4px 10px;border:1px solid var(--line);background:var(--bg);color:var(--muted);cursor:pointer;border-radius:6px}"".chip:hover{border-color:var(--line2);color:var(--ink)}"".chip.on{background:var(--ink);border-color:var(--ink);color:#fff}"".fcount{font-size:12px;color:var(--muted2);margin:8px 0 0;font-variant-numeric:tabular-nums}"".acc tr.hide{display:none}</style>")
     metrics = (f'<div class=m><b>{total}</b><span>Claims checked</span></div>'
                f'<div class=m><b>{supported}</b><span>Supported</span></div>'
                f'<div class=m><b>{contradicted}</b><span>Contradicted</span></div>'
@@ -264,8 +268,47 @@ def build_accuracy():
       marks it supported, contradicted, or unsupported. Anything not supported is labelled Uncertain and is never allowed
       to appear as a confident instruction or a guaranteed timeline. Checked on {today}.</p>
       <div class=mt>{metrics}</div>
-      <table><tr><th>App</th><th>Claim</th><th>Label</th><th>Fact-check</th><th>What the check found</th><th>Source</th></tr>
+      <div class=fbar>
+        <div class=fgrp><span class=fl>App</span>
+          <button class="chip on" data-fapp="all">All</button>{app_chips}</div>
+        <div class=fgrp><span class=fl>Verdict</span>
+          <button class="chip on" data-fv="all">All</button>
+          <button class=chip data-fv="ok">Supported</button>
+          <button class=chip data-fv="attn">Needs attention</button></div>
+      </div>
+      <p class=fcount id=fcount></p>
+      <table id=evtable><tr><th>App</th><th>Claim</th><th>Label</th><th>Fact-check</th><th>What the check found</th><th>Source</th></tr>
       {rows_html}</table>
+      <script>
+      (function(){{
+        var fApp="all",fV="all";
+        var rows=[].slice.call(document.querySelectorAll('#evtable tr[data-app]'));
+        var total=rows.length;
+        function apply(){{
+          var shown=0;
+          rows.forEach(function(r){{
+            var ok=(fApp==="all"||r.getAttribute("data-app")===fApp)
+                 &&(fV==="all"||r.getAttribute("data-v")===fV);
+            r.classList.toggle("hide",!ok); if(ok)shown++;
+          }});
+          var fc=document.getElementById('fcount');
+          fc.textContent = (fApp==="all"&&fV==="all") ? ("Showing all "+total+" claims")
+                            : ("Showing "+shown+" of "+total+" claims");
+        }}
+        function wire(attr,set){{
+          document.querySelectorAll('[data-'+attr+']').forEach(function(b){{
+            b.onclick=function(){{
+              var grp=this.parentNode;
+              grp.querySelectorAll('.chip').forEach(function(c){{c.classList.remove('on');}});
+              this.classList.add('on'); set(this.getAttribute('data-'+attr)); apply();
+            }};
+          }});
+        }}
+        wire('fapp',function(v){{fApp=v;}});
+        wire('fv',function(v){{fV=v;}});
+        apply();
+      }})();
+      </script>
       <p class=how style="margin-top:18px">Not yet done: none of these {n_guides} guides has been verified by a real hands-on setup attempt yet.
       The next step in the pipeline is to run each setup by hand and upgrade confirmed claims from Sourced to Verified.</p>
     </div></div></section>"""
