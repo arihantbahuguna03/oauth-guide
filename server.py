@@ -55,6 +55,14 @@ def _rate_commit(ip):
     _last_by_ip[ip] = time.time()
     _day["count"] += 1
 
+
+@app.after_request
+def _cors(resp):
+    # Allow the public GitHub Pages site to call this backend's live generation.
+    resp.headers["Access-Control-Allow-Origin"] = "*"
+    resp.headers["Access-Control-Allow-Headers"] = "Content-Type"
+    return resp
+
 GUIDES = ROOT / "guides"
 DATA = ROOT / "data"
 

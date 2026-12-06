@@ -57,13 +57,37 @@ def build_index(guides, ops):
       <h1>Know what it takes to get an app's OAuth approved, before you start.</h1>
       <p>Look up any app. Get a guide you can follow and share: how hard it is,
          how long it takes, the exact steps, and where you'll get blocked.</p>
-      <form class=search onsubmit="alert('Live generation runs in the local server. See the README: python server.py');return false">
-        <input placeholder="Try Slack, Gmail or Shopify (only these are live right now)" autocomplete=off>
-        <button type=submit>Generate guide</button>
+      <form class=search onsubmit="return liveGen(event)">
+        <input id=appq placeholder="Try Notion, Discord, Linear, anything" autocomplete=off required>
+        <button id=genbtn type=submit>Generate guide</button>
       </form>
-      <div class=hint>This hosted copy is read-only. Run <code>python server.py</code> for live generation.</div>
+      <div class=hint>Not in the library? The agent researches it live from official docs. If the demo has been idle it may take ~30s to wake.</div>
+      <div id=live><div class=logbox id=log></div></div>
       """+rh.demo_button()+"""
-    </div></div>"""
+    </div></div>
+    <script>
+    var BACKEND="https://oauth-guide-zwrm.onrender.com";
+    function liveGen(e){
+      e.preventDefault();
+      var app=document.getElementById('appq').value.trim(); if(!app)return false;
+      var btn=document.getElementById('genbtn'); btn.disabled=true; btn.textContent='Working';
+      var live=document.getElementById('live'); var log=document.getElementById('log');
+      live.classList.add('on'); log.innerHTML='';
+      function line(t,cls){var d=document.createElement('div'); if(cls)d.className=cls; d.textContent=t; log.appendChild(d); log.scrollTop=log.scrollHeight;}
+      line('Waking the agent and starting research. This can take up to a minute on the free demo.');
+      var es=new EventSource(BACKEND+'/generate?app='+encodeURIComponent(app));
+      es.onmessage=function(ev){
+        var d=JSON.parse(ev.data);
+        if(d.log){ line(d.log, (d.log.indexOf('search')===0||d.log.indexOf('verify')===0)?'s':''); }
+        if(d.done){ es.close(); window.location=BACKEND+'/guides/'+d.slug; }
+        if(d.error){ es.close(); line('Could not finish: '+d.error);
+          btn.disabled=false; btn.textContent='Generate guide'; }
+      };
+      es.onerror=function(){ es.close(); line('The live demo is waking up or unavailable. Try again in ~30s, or browse the ready guides below.');
+        btn.disabled=false; btn.textContent='Generate guide'; };
+      return false;
+    }
+    </script>"""
     lib = f"""
     <section><div class=wrap><p class=eyebrow>Guide library</p>
       <div class=grid>{cards}</div></div></section>
