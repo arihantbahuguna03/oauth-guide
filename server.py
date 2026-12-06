@@ -88,7 +88,7 @@ def home():
         <input id=app name=app placeholder="Try Slack, Gmail or Shopify (only these are live right now)" autocomplete=off required>
         <button id=btn type=submit>Generate guide</button>
       </form>
-      <div class=hint>Not in the library? The agent researches it live, in about 1 to 2 minutes.</div>
+      <div class=hint>Not in the library? The agent researches it live, in about 1 to 2 minutes. If the demo has been idle it may take ~30s to wake on the first request.</div>
       """+rh.demo_button()+"""
       <div id=live><div class=logbox id=log></div></div>
     </div></div>"""
