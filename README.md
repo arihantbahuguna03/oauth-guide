@@ -48,10 +48,10 @@ Across the four library guides, as of the last build:
 | | Count |
 |---|---|
 | Atomic claims checked | 34 |
-| Supported | 29 |
+| Supported | 30 |
 | Contradicted | 1 |
-| Unsupported | 4 |
-| **Pass rate** | **85%** |
+| Unsupported | 3 |
+| **Pass rate** | **88%** |
 
 The contradicted and unsupported claims are shown on the Evidence page, not hidden. The point of the fact-check layer is that a wrong source gets flagged rather than published as fact. One example: a model run cited a weak source for "where you create a Slack app," so that claim is marked Uncertain even though it happens to be true. That's the system working as intended.
 

@@ -106,6 +106,11 @@ section{padding:52px 0}
 .verdict{background:var(--panel2);border:1px solid var(--line);border-left:3px solid var(--accent);
   padding:20px 22px;font-size:17px;line-height:1.55;margin-bottom:38px}
 .lvlbar{display:grid;grid-template-columns:repeat(3,1fr);gap:0;margin-bottom:32px;border:1px solid var(--line);border-right:0}
+.extragate{border:1px solid #eab308;background:#fffbeb;padding:14px 16px;margin:-18px 0 32px;font-size:14px}
+.extragate .egh{font-family:var(--mono);font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:#92600a;margin-bottom:8px}
+.extragate ul{margin:0;padding-left:18px}
+.extragate li{margin:4px 0;color:var(--ink)}
+.extragate b{font-weight:700}
 .lvlcard{background:var(--panel);border-right:1px solid var(--line);padding:16px}
 .lvlcard .h{font-family:var(--mono);font-size:10px;color:var(--muted2);text-transform:uppercase;letter-spacing:.05em}
 .lvlcard .t{display:flex;align-items:center;gap:8px;font-size:15px;font-weight:650;margin:10px 0 3px}
@@ -192,6 +197,7 @@ footer{border-top:1px solid var(--line);color:var(--muted2);font-family:var(--mo
       <div class="pathbox gap"><div class=pb-head><span class=pb-tag>Supply gap: bring your own app</span><span class=pb-sub>Composio has no managed app for Shopify, so you register and get your own approved</span></div><div class=pb-cols><div class=pb-col><div class=pb-k>What you own</div><ul><li>Research the provider and create your own OAuth app.</li><li>Configure the redirect URI and scopes.</li><li>Complete any provider review or verification.</li></ul></div><div class=pb-col><div class=pb-k>Then wire it into Composio</div><ul><li>Add your client ID and secret to Composio as a custom auth config.</li><li>Point the provider redirect URI at Composio's callback.</li><li>Test one real connection before you ship.</li></ul></div></div></div>
       <div class=verdict>Moderately straightforward: you self-serve register and configure in the Dev Dashboard or via CLI, but public distribution and some scopes require review or Shopify approval.</div>
       <div class=lvlbar><div class=lvlcard><div class=h>Sign-in</div><div class=t><span class="tnum" style="background:#16a34a">1</span><span class=nm>Instant</span></div><div class=g>self-serve sign-in via Storefront/unauthenticated scopes</div></div><div class=lvlcard><div class=h>Read access</div><div class=t><span class="tnum" style="background:#16a34a">1</span><span class=nm>Instant</span></div><div class=g>no review for basic read scopes on dev/public apps</div></div><div class=lvlcard><div class=h>Write access</div><div class=t><span class="tnum" style="background:#16a34a">1</span><span class=nm>Instant</span></div><div class=g>write includes read; still self-serve unless protected customer data or special scopes</div></div></div>
+      <div class=extragate><div class=egh>Some scopes are harder than the headline tiers</div><ul><li><b>read (historical)</b> &mdash; tier <span class="tnum" style="background:#ca8a04">3</span> (Review required). Shopify approval needed before declaring read_all_orders</li><li><b>write (protected customer data)</b> &mdash; tier <span class="tnum" style="background:#ca8a04">3</span> (Review required). Protected customer data approval before public use</li></ul></div>
       <div class=gsec><h2>Time to expect</h2>
         <div class=chips>
           <span class=chip><span class=cl>Hands-on work</span><b>Not stated in docs</b><span class="tbadge est">Estimated, not guaranteed</span></span>

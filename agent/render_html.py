@@ -199,6 +199,11 @@ section{padding:52px 0}
 .verdict{background:var(--panel2);border:1px solid var(--line);border-left:3px solid var(--accent);
   padding:20px 22px;font-size:17px;line-height:1.55;margin-bottom:38px}
 .lvlbar{display:grid;grid-template-columns:repeat(3,1fr);gap:0;margin-bottom:32px;border:1px solid var(--line);border-right:0}
+.extragate{border:1px solid #eab308;background:#fffbeb;padding:14px 16px;margin:-18px 0 32px;font-size:14px}
+.extragate .egh{font-family:var(--mono);font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:#92600a;margin-bottom:8px}
+.extragate ul{margin:0;padding-left:18px}
+.extragate li{margin:4px 0;color:var(--ink)}
+.extragate b{font-weight:700}
 .lvlcard{background:var(--panel);border-right:1px solid var(--line);padding:16px}
 .lvlcard .h{font-family:var(--mono);font-size:10px;color:var(--muted2);text-transform:uppercase;letter-spacing:.05em}
 .lvlcard .t{display:flex;align-items:center;gap:8px;font-size:15px;font-weight:650;margin:10px 0 3px}
@@ -435,7 +440,8 @@ def time_badge(status, value):
 
 
 def guide_page(g, managed):
-    by = {p.get("level"): p for p in g.get("permission_levels", [])}
+    pls = g.get("permission_levels", [])
+    by = {p.get("level"): p for p in pls}
     lvlbar = ""
     for key, name in [("sign_in", "Sign-in"), ("read", "Read access"), ("write", "Write access")]:
         p = by.get(key)
@@ -444,6 +450,21 @@ def guide_page(g, managed):
             lvlbar += (f'<div class=lvlcard><div class=h>{name}</div>'
                        f'<div class=t>{num}<span class=nm>{short}</span></div>'
                        f'<div class=g>{html.escape(p.get("main_gate",""))}</div></div>')
+    # Surface any extra permission rows (e.g. protected data, historical scopes)
+    # that carry a higher tier than the three headline cards, so a Tier 1
+    # headline is never read as "every scope is instant".
+    base = {"sign_in", "read", "write"}
+    extras = [p for p in pls if p.get("level") not in base]
+    extra_html = ""
+    if extras:
+        rows = ""
+        for p in extras:
+            num, short, _ = _tnum(p.get("tier"))
+            lbl = html.escape(str(p.get("level", "")).replace("_", " "))
+            rows += (f'<li><b>{lbl}</b> &mdash; tier {num} ({short}). '
+                     f'{html.escape(p.get("main_gate",""))}</li>')
+        extra_html = (f'<div class=extragate><div class=egh>Some scopes are harder than the headline tiers</div>'
+                      f'<ul>{rows}</ul></div>')
     t = g.get("time", {})
     steps = ""
     for idx, s in enumerate(g.get("steps", [])):
@@ -479,6 +500,7 @@ def guide_page(g, managed):
       {path_banner(g["app"], managed)}
       <div class=verdict>{html.escape(g.get("verdict",""))}</div>
       <div class=lvlbar>{lvlbar}</div>
+      {extra_html}
       <div class=gsec><h2>Time to expect</h2>
         <div class=chips>
           <span class=chip><span class=cl>Hands-on work</span><b>{html.escape(t.get("hands_on","not stated"))}</b>{time_badge(t.get("hands_on_status"), t.get("hands_on",""))}</span>

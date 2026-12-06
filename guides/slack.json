@@ -145,10 +145,10 @@
     {
       "id": "c2",
       "text": "You create a Slack app via https://api.slack.com/apps Create New App under a workspace",
-      "source_url": "https://docs.oracle.com/en/cloud/paas/application-integration/slack-adapter/using-slack-adapter-oracle-integration-3.pdf#page=8",
-      "label": "uncertain",
-      "check": "unsupported",
-      "check_note": "The referenced Oracle PDF does not include the specified text about creating a Slack app via https://api.slack.com/apps Create New App under a workspace (or it is not accessible in the excerpt provided). Article covers adapter usage, not Slack app creation steps."
+      "source_url": "https://docs.slack.dev/app-management/quickstart-app-settings/",
+      "label": "sourced",
+      "check": "supported",
+      "check_note": "Slack's own app-settings quickstart states you create an app via the apps page (api.slack.com/apps) by selecting 'Create an app' then 'From scratch'."
     },
     {
       "id": "c3",

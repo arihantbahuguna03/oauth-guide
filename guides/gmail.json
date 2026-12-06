@@ -87,7 +87,7 @@
     },
     {
       "who": "You",
-      "text": "If using sensitive scopes (e.g. gmail.send), submit for OAuth verification (expect ~3-5 business days).",
+      "text": "If using sensitive scopes (e.g. gmail.send), submit for OAuth verification. Google does not publish a typical turnaround, so plan for an open-ended wait rather than a fixed number of days.",
       "claim_ids": [
         "c6"
       ]
