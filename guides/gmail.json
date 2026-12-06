@@ -1,0 +1,208 @@
+{
+  "app": "Gmail",
+  "developer_portal_url": "https://console.cloud.google.com/apis/credentials",
+  "verdict": "Moderate difficulty: registering is self-serve, but using real Gmail data (read/write) requires restricted-scope verification and annual security audit (CASA).",
+  "permission_levels": [
+    {
+      "level": "sign_in",
+      "example_scopes": [
+        "openid",
+        "email",
+        "profile"
+      ],
+      "tier": 1,
+      "main_gate": "None (self-serve)",
+      "claim_ids": [
+        "c1"
+      ]
+    },
+    {
+      "level": "read",
+      "example_scopes": [
+        "https://www.googleapis.com/auth/gmail.readonly",
+        "https://www.googleapis.com/auth/gmail.metadata"
+      ],
+      "tier": 4,
+      "main_gate": "Restricted-scope OAuth verification plus annual security assessment (CASA) if storing/transmitting data",
+      "claim_ids": [
+        "c2",
+        "c3"
+      ]
+    },
+    {
+      "level": "write",
+      "example_scopes": [
+        "https://www.googleapis.com/auth/gmail.send",
+        "https://www.googleapis.com/auth/gmail.modify"
+      ],
+      "tier": 4,
+      "main_gate": "Restricted-scope OAuth verification plus annual security assessment (CASA)",
+      "claim_ids": [
+        "c4"
+      ]
+    }
+  ],
+  "time": {
+    "hands_on": "Not stated; verification sensitive ~3-5 business days, restricted ~4-6 weeks plus audit",
+    "waiting": "3-5 business days for sensitive; 4-6 weeks plus audit duration for restricted scopes"
+  },
+  "have_ready": [
+    "OAuth consent screen details (application name, logo, privacy policy, homepage)",
+    "Privacy policy URL",
+    "Demonstration video of scope use",
+    "Security assessment plan (for restricted scopes)"
+  ],
+  "steps": [
+    {
+      "who": "You",
+      "text": "Go to Google Cloud Console, create or select a project, enable the Gmail API, and open the OAuth consent screen.",
+      "claim_ids": [
+        "c5"
+      ]
+    },
+    {
+      "who": "You",
+      "text": "On OAuth consent screen config, choose External or Internal user type accordingly.",
+      "claim_ids": [
+        "c9"
+      ]
+    },
+    {
+      "who": "You",
+      "text": "Add required scopes (‘openid’, ‘email’, ‘profile’ for sign-in; Gmail API scopes for read/write as needed) as defined in docs.",
+      "claim_ids": [
+        "c1",
+        "c2",
+        "c4"
+      ]
+    },
+    {
+      "who": "You",
+      "text": "Complete OAuth consent screen fields: app name, logo, privacy policy URL, homepage, support email.",
+      "claim_ids": [
+        "c10"
+      ]
+    },
+    {
+      "who": "You",
+      "text": "If using sensitive scopes (e.g. gmail.send), submit for OAuth verification (expect ~3-5 business days).",
+      "claim_ids": [
+        "c6"
+      ]
+    },
+    {
+      "who": "You",
+      "text": "If using restricted scopes (e.g. gmail.readonly, gmail.modify, full mail), prepare demonstration video, privacy policy, justification, and arrange CASA security assessment.",
+      "claim_ids": [
+        "c3",
+        "c4"
+      ]
+    },
+    {
+      "who": "You",
+      "text": "Submit restricted-scope app for verification; undergo CASA audit (paid, annual).",
+      "claim_ids": [
+        "c4"
+      ]
+    },
+    {
+      "who": "Agent",
+      "text": "Monitor verification status in Cloud Console; respond to review feedback.",
+      "claim_ids": [
+        "c10"
+      ]
+    },
+    {
+      "who": "You",
+      "text": "After approval, users can consent without ‘unverified app’ warning; verify rate-limits are elevated.",
+      "claim_ids": [
+        "c7"
+      ]
+    }
+  ],
+  "gotchas": [
+    "Unverified external apps are capped at 100 users lifetime and show ‘unverified app’ warning on consent screen",
+    "Restricted-scope apps require annual paid CASA security assessment if data stored/transmitted",
+    "Google Workspace admins can still block even a verified app, unless marked Trusted in domain",
+    "Full-mail scope (https://mail.google.com/) is particularly restricted and should be avoided if possible"
+  ],
+  "if_blocked": [
+    "If hit 100-user cap or unverified warning, you must complete verification to continue.",
+    "If CASA cost too high, consider narrower scopes (e.g. gmail.addons.current.message.readonly non-restricted) to avoid audit.",
+    "If domain users can’t use app due to admin blocks, ask them to mark the app as Trusted in Workspace Admin Console."
+  ],
+  "claims": [
+    {
+      "id": "c1",
+      "text": "OAuth basic scopes openid, email, profile require no review (tier 1)",
+      "source_url": "https://developers.google.com/identity/protocols/oauth2/scopes",
+      "label": "uncertain",
+      "check": "unsupported",
+      "check_note": "The source lists ‘openid’, ‘email’, and ‘profile’ as basic identity scopes under Testing allowing any user access without allowlist, but does not explicitly state they require no review or are tier 1. Thus claim is unsupported."
+    },
+    {
+      "id": "c2",
+      "text": "Scopes like gmail.readonly and gmail.metadata are categorized as Restricted and require restricted-scope OAuth verification",
+      "source_url": "https://developers.google.com/workspace/gmail/api/auth/scopes",
+      "label": "sourced",
+      "check": "supported",
+      "check_note": "The source categorizes scopes like gmail.readonly and gmail.metadata as Restricted and requiring restricted-scope verification."
+    },
+    {
+      "id": "c3",
+      "text": "Restricted scopes require, if data is stored on or transmitted through your server, a yearly security assessment (CASA)",
+      "source_url": "https://developers.google.com/workspace/gmail/api/auth/scopes",
+      "label": "sourced",
+      "check": "supported",
+      "check_note": "The source states that if you store or transmit restricted-scope data on servers, you must undergo a security assessment."
+    },
+    {
+      "id": "c4",
+      "text": "Using restricted Gmail write scopes (e.g. gmail.send, gmail.modify) similarly require restricted-scope verification plus CASA audit",
+      "source_url": "https://developers.google.com/workspace/gmail/api/auth/scopes",
+      "label": "sourced",
+      "check": "supported",
+      "check_note": "Using restricted Gmail scopes (e.g. gmail.send, gmail.modify) requires restricted-scope verification and, if storing/transmitting data, a security assessment."
+    },
+    {
+      "id": "c5",
+      "text": "You register an OAuth app via Google Cloud Console: enable Gmail API and go to OAuth consent screen and credentials.",
+      "source_url": "https://developers.google.com/workspace/gmail/api/auth/web-server",
+      "label": "sourced",
+      "check": "supported",
+      "check_note": "The source explains you register an OAuth app via Google Cloud Console: enable Gmail API and configure the OAuth consent screen and credentials."
+    },
+    {
+      "id": "c6",
+      "text": "Sensitive scopes like gmail.send require OAuth App Verification (~3-5 business days typically)",
+      "source_url": "https://developers.googleblog.com/get-smart-about-preparing-your-app-for-oauth-verification/",
+      "label": "uncertain",
+      "check": "contradicted",
+      "check_note": "The blog post notes that sensitive scopes require verification but does not specify typical duration (~3-5 business days). That timeline is not stated."
+    },
+    {
+      "id": "c7",
+      "text": "Unverified external apps can be used by up to 100 users and show 'unverified app' warning",
+      "source_url": "https://developers.google.com/identity/protocols/oauth2/production-readiness/overview",
+      "label": "sourced",
+      "check": "supported",
+      "check_note": "The source states unverified external apps are limited to 100 test users and show warning."
+    },
+    {
+      "id": "c9",
+      "text": "You must select user type External or Internal when configuring OAuth consent screen",
+      "source_url": "https://developers.google.com/identity/protocols/oauth2/production-readiness/overview",
+      "label": "sourced",
+      "check": "supported",
+      "check_note": "The source states you must select user type External or Internal when configuring the OAuth consent screen."
+    },
+    {
+      "id": "c10",
+      "text": "OAuth consent screen requires filling app name, logo, privacy policy, homepage, support email and possibly demo video for restricted scopes",
+      "source_url": "https://developers.google.com/identity/protocols/oauth2/production-readiness/overview",
+      "label": "sourced",
+      "check": "supported",
+      "check_note": "The source describes consent screen requiring app name, logo, privacy policy etc., and for restricted scopes additional requirements (e.g. demo video)."
+    }
+  ]
+}

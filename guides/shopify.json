@@ -1,0 +1,206 @@
+{
+  "app": "Shopify",
+  "developer_portal_url": "https://shopify.dev/docs/apps",
+  "verdict": "Moderately straightforward: you self-serve register and configure in the Dev Dashboard or via CLI, but public distribution and some scopes require review or Shopify approval.",
+  "permission_levels": [
+    {
+      "level": "sign_in",
+      "example_scopes": [
+        "unauthenticated_read_content"
+      ],
+      "tier": 1,
+      "main_gate": "self-serve sign-in via Storefront/unauthenticated scopes",
+      "claim_ids": [
+        "c2"
+      ]
+    },
+    {
+      "level": "read",
+      "example_scopes": [
+        "read_products",
+        "read_orders"
+      ],
+      "tier": 1,
+      "main_gate": "no review for basic read scopes on dev/public apps",
+      "claim_ids": [
+        "c3"
+      ]
+    },
+    {
+      "level": "write",
+      "example_scopes": [
+        "write_products",
+        "write_orders"
+      ],
+      "tier": 1,
+      "main_gate": "write includes read; still self-serve unless protected customer data or special scopes",
+      "claim_ids": [
+        "c4"
+      ]
+    },
+    {
+      "level": "read (historical)",
+      "example_scopes": [
+        "read_all_orders"
+      ],
+      "tier": 3,
+      "main_gate": "Shopify approval needed before declaring read_all_orders",
+      "claim_ids": [
+        "c5"
+      ]
+    },
+    {
+      "level": "write (protected customer data)",
+      "example_scopes": [
+        "write_orders with protected customer data"
+      ],
+      "tier": 3,
+      "main_gate": "Protected customer data approval before public use",
+      "claim_ids": [
+        "c6"
+      ]
+    }
+  ],
+  "time": {
+    "hands_on": "Not stated in docs",
+    "waiting": "Review waiting time not stated"
+  },
+  "have_ready": [
+    "Partner account",
+    "App listing details (icon 1200×1200 PNG/JPEG, app URLs, redirect URLs)",
+    "Privacy policy URL if needed",
+    "Emergency contact info",
+    "Protected customer data justification if applicable"
+  ],
+  "steps": [
+    {
+      "who": "You",
+      "text": "Log into your Shopify Partner account and open the Dev Dashboard, then click Apps → Create app to register your OAuth app",
+      "claim_ids": [
+        "c2",
+        "c11"
+      ]
+    },
+    {
+      "who": "You",
+      "text": "In the app settings, configure redirect URLs, App URL, allowed redirection URLs, and upload app icon (1200×1200 PNG/JPEG), set API contact and emergency contact",
+      "claim_ids": [
+        "c1",
+        "c1",
+        "c1"
+      ]
+    },
+    {
+      "who": "You",
+      "text": "In your app’s shopify.app.toml (via CLI) or in the Dev Dashboard app version, declare needed scopes under [access_scopes] → scopes (and optional_scopes if dynamic)",
+      "claim_ids": [
+        "c3",
+        "c2"
+      ]
+    },
+    {
+      "who": "You",
+      "text": "Deploy the app (shopify app deploy or release a version in Dev Dashboard) so that scopes take effect",
+      "claim_ids": [
+        "c3"
+      ]
+    },
+    {
+      "who": "You",
+      "text": "If using write access to older orders, request Shopify approval for read_all_orders via Access requests in Dev Dashboard",
+      "claim_ids": [
+        "c5"
+      ]
+    },
+    {
+      "who": "You",
+      "text": "If accessing protected customer data, complete protected customer data request form before app installation or public listing",
+      "claim_ids": [
+        "c6"
+      ]
+    },
+    {
+      "who": "You",
+      "text": "Test OAuth install flow: merchant sees grant screen and your App URL and redirect URLs load correctly, billing should use Shopify billing if distributing",
+      "claim_ids": [
+        "c4",
+        "c1"
+      ]
+    },
+    {
+      "who": "You",
+      "text": "If planning public distribution on Shopify App Store, prepare listing (language, description, privacy, compliance webhooks, listing, icon) then submit app for review",
+      "claim_ids": [
+        "c1",
+        "c1"
+      ]
+    }
+  ],
+  "gotchas": [
+    "write scopes include read; declaring redundant read in optional_scopes fails deployment",
+    "‘read_all_orders’ doesn’t work standalone -- must pair with read_orders/write_orders and get approval",
+    "Protected customer data fields are redacted unless approved for public app"
+  ],
+  "if_blocked": [
+    "If 'read_all_orders' is blocked, submit justification via Access requests → Read all orders dialog",
+    "If protected customer data blocked, visit Access requests → Protected customer data form and justify use"
+  ],
+  "claims": [
+    {
+      "id": "c1",
+      "text": "App icon must be 1200×1200 PNG or JPEG; provide App URL, redirect URLs, API contact and emergency contact info before listing",
+      "source_url": "https://shopify.dev/docs/apps/launch/app-store-review/submit-app-for-review?locale=en",
+      "label": "sourced",
+      "check": "supported",
+      "check_note": "The Shopify documentation states the app icon must be 1200 × 1200 pixels in PNG or JPEG, and you must provide API contact details and emergency contact info before submission ."
+    },
+    {
+      "id": "c2",
+      "text": "You register an app by logging into the Dev Dashboard and selecting Apps → Create app",
+      "source_url": "https://cdn.cdata.com/help/FON/mcp/pg_oauthcustomappcreate.htm",
+      "label": "sourced",
+      "check": "supported",
+      "check_note": "The CData documentation describes registering an app by logging into the Shopify Dev Dashboard and selecting Apps → Create app ."
+    },
+    {
+      "id": "c3",
+      "text": "Scopes like read_products and write_products are declared under [access_scopes] in your shopify.app.toml or in Dev Dashboard app version",
+      "source_url": "https://shopify.dev/docs/apps/build/authentication-authorization/manage-access-scopes",
+      "label": "sourced",
+      "check": "supported",
+      "check_note": "Shopify’s docs confirm that scopes like read_products and write_products are declared under [access_scopes] in the shopify.app.toml (for CLI-created apps) or in the Dev Dashboard for app versions ."
+    },
+    {
+      "id": "c4",
+      "text": "Write access scopes include read, and OAuth install flow must work and billing use Shopify billing when submitted",
+      "source_url": "https://shopify.dev/docs/apps/launch/pass-app-review",
+      "label": "uncertain",
+      "check": "unsupported",
+      "check_note": "While write scopes include read access, and OAuth flow must work, there is no mention of requiring Shopify billing upon submission in the 'pass app review' context; billing requirements are covered under app store listing and billing best practices, not explicitly in that phrasing."
+    },
+    {
+      "id": "c5",
+      "text": "Scope read_all_orders requires Shopify approval before declaring it",
+      "source_url": "https://shopify.dev/docs/api/usage/access-scopes",
+      "label": "sourced",
+      "check": "supported",
+      "check_note": "Documentation states that the read_all_orders scope requires Shopify approval and must be declared alongside read_orders or write_orders ."
+    },
+    {
+      "id": "c6",
+      "text": "Accessing protected customer data in public apps requires completing protected customer data access request and approval",
+      "source_url": "https://shopify.dev/docs/apps/build/authentication-authorization/manage-access-scopes",
+      "label": "sourced",
+      "check": "supported",
+      "check_note": "Shopify requires that accessing protected customer data in public apps mandates completing a protected customer data access request and obtaining approval ."
+    },
+    {
+      "id": "c11",
+      "text": "Your app’s client ID (API key) and client secret are available in Dev Dashboard under app settings",
+      "source_url": "https://shopify.dev/docs/apps/build/authentication-authorization/manage-credentials",
+      "label": "sourced",
+      "check": "supported",
+      "check_note": "The docs confirm that your app’s client ID (API key) and client secret are available in the Dev Dashboard under the app’s Settings (Credentials) section ."
+    }
+  ]
+}

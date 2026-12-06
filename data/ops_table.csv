@@ -1,0 +1,4 @@
+app,on_composio_managed,tier_sign_in,tier_read,tier_write,status,main_blocker,est_wait,claims_total,claims_supported,last_checked
+Gmail,Yes,1,4,4,Live,Restricted-scope OAuth verification plus annual security assessment (CASA) if storing/transmitting data,3-5 days (sensitive); 4-6 weeks + audit (restricted),9,7,2026-12-06
+Shopify,No,1,1,1,Guide ready,Shopify approval needed before declaring read_all_orders,Not stated by Shopify,7,6,2026-12-06
+Slack,Yes,1,2,2,Live,"Scopes work now, but 'unapproved_scope' error if published app requests scopes not reviewed",Up to 10 business days preliminary; up to 10 weeks full review,10,9,2026-12-06

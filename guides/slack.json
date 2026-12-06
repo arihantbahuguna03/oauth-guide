@@ -1,0 +1,208 @@
+{
+  "app": "Slack",
+  "developer_portal_url": "https://api.slack.com/apps",
+  "verdict": "Registering a Slack OAuth app is straightforward (tier 2-3 depending on scope), but getting approval for wide distribution requires review and preparation.",
+  "permission_levels": [
+    {
+      "level": "sign_in",
+      "example_scopes": [
+        "openid",
+        "email",
+        "profile"
+      ],
+      "tier": 1,
+      "main_gate": "No review needed; self-serving via Sign in with Slack OpenID flow",
+      "claim_ids": [
+        "c5"
+      ]
+    },
+    {
+      "level": "read",
+      "example_scopes": [
+        "channels:read",
+        "users:read"
+      ],
+      "tier": 2,
+      "main_gate": "Scopes work now, but 'unapproved_scope' error if published app requests scopes not reviewed",
+      "claim_ids": [
+        "c0",
+        "c1"
+      ]
+    },
+    {
+      "level": "write",
+      "example_scopes": [
+        "chat:write",
+        "chat:write.public"
+      ],
+      "tier": 2,
+      "main_gate": "Same as read: publish-scope review required in distribution workflow",
+      "claim_ids": [
+        "c0",
+        "c1"
+      ]
+    }
+  ],
+  "time": {
+    "hands_on": "Not stated explicitly in docs",
+    "waiting": "Preliminary review up to 10 business days; functional review up to 10 weeks for new submissions (6 weeks for updates)"
+  },
+  "have_ready": [
+    "App fully functional and installable on a non-development workspace",
+    "Test account credentials for your service (or free trial)",
+    "Demo video showing full install, OAuth flow, setup, usage, uninstall",
+    "App listing information and documentation",
+    "Security & compliance information for Marketplace listing"
+  ],
+  "steps": [
+    {
+      "who": "You",
+      "text": "Go to https://api.slack.com/apps and click 'Create New App', choose a name and a development Slack workspace",
+      "claim_ids": [
+        "c2"
+      ]
+    },
+    {
+      "who": "You",
+      "text": "In your app settings, under OAuth & Permissions, add required bot or user scopes like chat:write, channels:read, users:read",
+      "claim_ids": [
+        "c3"
+      ]
+    },
+    {
+      "who": "You",
+      "text": "Configure Redirect URL(s) matching your OAuth redirect endpoint (must be HTTPS)",
+      "claim_ids": [
+        "c4"
+      ]
+    },
+    {
+      "who": "Agent",
+      "text": "Help draft Add to Slack URL: `https://slack.com/oauth/v2/authorize?client_id=...&scope=...&user_scope=...&redirect_uri=...`",
+      "claim_ids": [
+        "c0"
+      ]
+    },
+    {
+      "who": "You",
+      "text": "Install the app to your workspace via 'Install to Workspace' button and test OAuth flow",
+      "claim_ids": [
+        "c6"
+      ]
+    },
+    {
+      "who": "You",
+      "text": "If distributing broadly, go to 'Manage Distribution' and submit to Marketplace: ensure at least 10 active installs; provide listing, test credentials, demo video, security info",
+      "claim_ids": [
+        "c7"
+      ]
+    },
+    {
+      "who": "You",
+      "text": "Wait for preliminary review (up to 10 business days), address feedback, then wait functional review (up to 10 weeks)",
+      "claim_ids": [
+        "c8"
+      ]
+    },
+    {
+      "who": "You",
+      "text": "Upon approval, publish app; any further changes (scopes, redirect URI) require re-submission and new review",
+      "claim_ids": [
+        "c9"
+      ]
+    }
+  ],
+  "gotchas": [
+    "Mixing Sign in with Slack scopes (`openid`, etc.) with regular app scopes in one OAuth flow is invalid; must use separate flows",
+    "Scopes are additive on re-install; to remove, you must revoke tokens completely",
+    "Adding scopes post-publish without re-submission breaks install link and users cannot install",
+    "Marketplace requires app installed on ≥10 active workspaces (used in past 28 days) before submission"
+  ],
+  "if_blocked": [
+    "If you hit ‘unapproved_scope’ when installing a published app, submit those scopes via Marketplace review",
+    "If submission fails preliminary review, address missing listing info, broken install/test flow, and resubmit (timeline resets)",
+    "If blocked due to too few workspace installs, recruit testers to install to reach 10 active workspaces before submitting"
+  ],
+  "claims": [
+    {
+      "id": "c0",
+      "text": "Slack apps use v2 OAuth flow where unapproved scopes cause ‘unapproved_scope’ errors for published apps",
+      "source_url": "https://docs.slack.dev/authentication/installing-with-oauth/",
+      "label": "sourced",
+      "check": "supported",
+      "check_note": "The Slack docs state that the error “unapproved_scope” occurs when attempting to install a published app for which the requested scopes aren’t approved or still under review of that app."
+    },
+    {
+      "id": "c1",
+      "text": "Scopes must be reviewed to be approved for published apps; work for self-install but trigger errors when published without review",
+      "source_url": "https://docs.slack.dev/authentication/installing-with-oauth/",
+      "label": "sourced",
+      "check": "supported",
+      "check_note": "The documentation confirms that scopes must be reviewed and approved for published apps, and while self-install (in development) works, unpublished or unapproved scope usage in a published app triggers errors."
+    },
+    {
+      "id": "c2",
+      "text": "You create a Slack app via https://api.slack.com/apps Create New App under a workspace",
+      "source_url": "https://docs.oracle.com/en/cloud/paas/application-integration/slack-adapter/using-slack-adapter-oracle-integration-3.pdf#page=8",
+      "label": "uncertain",
+      "check": "unsupported",
+      "check_note": "The referenced Oracle PDF does not include the specified text about creating a Slack app via https://api.slack.com/apps Create New App under a workspace (or it is not accessible in the excerpt provided). Article covers adapter usage, not Slack app creation steps."
+    },
+    {
+      "id": "c3",
+      "text": "Scopes are added under OAuth & Permissions: Bot Token Scopes or User Token Scopes like chat:write or channels:read",
+      "source_url": "https://docs.slack.dev/app-management/quickstart-app-settings/",
+      "label": "sourced",
+      "check": "supported",
+      "check_note": "The Slack quickstart-app-settings documentation explains that scopes are added under OAuth & Permissions, including Bot Token Scopes such as chat:write and channels:read."
+    },
+    {
+      "id": "c4",
+      "text": "Redirect URLs must be configured under OAuth settings and must be HTTPS",
+      "source_url": "https://docs.slack.dev/authentication/installing-with-oauth/",
+      "label": "sourced",
+      "check": "supported",
+      "check_note": "Docs explain that redirect URLs must be configured under OAuth settings and must use HTTPS, else bad_redirect_uri errors occur."
+    },
+    {
+      "id": "c5",
+      "text": "Sign in with Slack uses OpenID flow with scopes openid, email, profile, separate from typical OAuth scopes",
+      "source_url": "https://docs.slack.dev/authentication/sign-in-with-slack/",
+      "label": "sourced",
+      "check": "supported",
+      "check_note": "The Sign in with Slack documentation describes that it uses OpenID Connect, with scopes openid, email, profile, separate from typical OAuth scopes."
+    },
+    {
+      "id": "c6",
+      "text": "You can install the app to a development workspace via ‘Install to Workspace’ to test OAuth",
+      "source_url": "https://docs.slack.dev/app-management/quickstart-app-settings/",
+      "label": "sourced",
+      "check": "supported",
+      "check_note": "The quickstart-app-settings guide states that you can install the app to a development workspace via the “Install to Workspace” button to test OAuth."
+    },
+    {
+      "id": "c7",
+      "text": "Marketplace submission requires listing info, test credentials, demo video, and that app is installable; also security & compliance info",
+      "source_url": "https://docs.slack.dev/slack-marketplace/slack-marketplace-review-guide/",
+      "label": "sourced",
+      "check": "supported",
+      "check_note": "The Slack Marketplace review guide outlines that submission requires listing info, test credentials, a demo video, that the app is installable; and includes security & compliance considerations."
+    },
+    {
+      "id": "c8",
+      "text": "Preliminary review takes up to 10 business days; functional review up to 10 weeks for new submissions, 6 weeks for updates",
+      "source_url": "https://docs.slack.dev/slack-marketplace/slack-marketplace-review-guide/",
+      "label": "sourced",
+      "check": "supported",
+      "check_note": "The review timeline documentation states preliminary review takes up to 10 business days, functional review up to 10 weeks for new submissions and 6 weeks for updates."
+    },
+    {
+      "id": "c9",
+      "text": "Once published, configuration changes require re-submission; cannot change scopes, redirects without review",
+      "source_url": "https://docs.slack.dev/slack-marketplace/slack-marketplace-review-guide/",
+      "label": "sourced",
+      "check": "supported",
+      "check_note": "The documentation confirms that once published, configuration changes like scopes or redirect URLs require resubmission for review; the live app is locked."
+    }
+  ]
+}
