@@ -93,7 +93,7 @@ def build_index(guides, ops):
       <div class=grid>{cards}</div></div></section>
     <section><div class=wrap><p class=eyebrow>How difficulty is scored</p>
       {rh.scale_block()}</div></section>"""
-    return rh.shell("oauth.guide — OAuth setup guides for AI builders", "index.html", hero + lib)
+    return rh.shell("oauth.guide: OAuth setup guides for AI builders", "index.html", hero + lib)
 
 
 def build_pipeline(rows):
@@ -105,6 +105,7 @@ def build_pipeline(rows):
     live = sum(1 for r in rows if r["status"] == "Live")
     ready = sum(1 for r in rows if r["status"] == "Guide ready")
     gaps = sum(1 for r in rows if r["on_composio_managed"] == "No")
+    managed = sum(1 for r in rows if r["on_composio_managed"] == "Yes")
     reads = [int(r["tier_read"]) for r in rows if r.get("tier_read", "").isdigit()]
     # claim-level verification coverage
     claims = sum(len(g.get("claims", [])) for g in guides)
@@ -119,15 +120,15 @@ def build_pipeline(rows):
     verified_by_hand = 0  # none yet; honest
 
     primary = [
-        ("Apps researched", f"{n}", "4 this build"),
-        ("Guides ready", f"{live + ready}", "passing auto-QA"),
-        ("Supply gaps", f"{gaps}", "no managed app"),
-        ("Verification coverage", f"{round(100*supported/claims)}%" if claims else "—", f"{supported}/{claims} claims sourced + confirmed"),
+        ("Guides researched", f"{n}", "documentation supply, this build"),
+        ("Managed-auth apps", f"{managed}/{n}", "Composio-managed OAuth, connect today"),
+        ("Supply gaps", f"{gaps}", "no managed app, bring your own"),
+        ("Verification coverage", f"{round(100*supported/claims)}%" if claims else "n/a", f"{supported}/{claims} claims sourced + confirmed"),
     ]
     secondary = [
-        ("First-pass QA rate", f"{round(100*clean/n)}%" if n else "—", f"{clean}/{n} guides clean, no contradiction"),
-        ("Rework rate", f"{round(100*reworked/n)}%" if n else "—", f"{reworked}/{n} needed a claim corrected"),
-        ("Median read tier", f"{statistics.median(reads)}" if reads else "—", "across tracked apps"),
+        ("First-pass QA rate", f"{round(100*clean/n)}%" if n else "n/a", f"{clean}/{n} guides clean, no contradiction"),
+        ("Rework rate", f"{round(100*reworked/n)}%" if n else "n/a", f"{reworked}/{n} needed a claim corrected"),
+        ("Median read tier", f"{statistics.median(reads)}" if reads else "n/a", "across tracked apps"),
         ("Hand-verified", f"{verified_by_hand}/{n}", "real setup attempts, pending"),
     ]
     def tiles(items):
@@ -166,7 +167,9 @@ def build_pipeline(rows):
       <h1 class=ph1>How I'd run this at Composio</h1>
       <p style="color:var(--muted);max-width:660px">The library, viewed as the supply function: what is live, what is
         blocked, and how healthy the evidence is. Measured on supply and the health of supply, not usage. Every number
-        below comes from the real guide records, not a mockup.</p>
+        below comes from the real guide records, not a mockup. One distinction this view keeps strict: a guide being
+        ready is documentation supply, not a live integration. Managed-auth apps can be connected today; a supply gap has
+        a guide but still needs its own OAuth app built and approved before it is live.</p>
 
       <p class=eyebrow style="margin-top:34px">Supply</p>
       <div class=mt>{tiles(primary)}</div>

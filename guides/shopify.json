@@ -21,7 +21,7 @@
         "read_orders"
       ],
       "tier": 1,
-      "main_gate": "no review for basic read scopes on dev/public apps",
+      "main_gate": "Standard read scopes only, no review. Order history (read_all_orders) and protected customer data need Shopify approval (see below).",
       "claim_ids": [
         "c3"
       ]
@@ -33,7 +33,7 @@
         "write_orders"
       ],
       "tier": 1,
-      "main_gate": "write includes read; still self-serve unless protected customer data or special scopes",
+      "main_gate": "Standard write scopes only, no review. Protected customer data and special scopes need Shopify approval (see below).",
       "claim_ids": [
         "c4"
       ]
@@ -44,7 +44,7 @@
         "read_all_orders"
       ],
       "tier": 3,
-      "main_gate": "Shopify approval needed before declaring read_all_orders",
+      "main_gate": "Shopify approval needed before declaring read_all_orders",
       "claim_ids": [
         "c5"
       ]

@@ -80,6 +80,9 @@ padding:0 18px;background:rgba(6,8,12,.92);border-top:1px solid var(--line)}
   box-shadow:0 0 0 6px transparent;background-clip:padding-box}
 #tlf{height:100%;width:0;background:var(--accent);border-radius:99px;pointer-events:none}
 #tt{font-size:11px;color:var(--muted2);font-variant-numeric:tabular-nums;min-width:70px;text-align:right}
+#spd{display:flex;gap:3px}
+#spd button{background:transparent;border:1px solid var(--line);color:var(--muted2);font:inherit;font-size:10.5px;padding:2px 6px;border-radius:5px;cursor:pointer;font-variant-numeric:tabular-nums;line-height:1.3}
+#spd button.on{background:var(--accent);border-color:var(--accent);color:#06101f;font-weight:700}
 </style></head><body><div id=stage>
   <div id=cur><svg width=20 height=20 viewBox="0 0 20 20"><path d="M2 2l6 14 2.5-5.5L16 8z" fill="#fff" stroke="#06101f" stroke-width="1"/></svg></div>
 
@@ -164,7 +167,7 @@ padding:0 18px;background:rgba(6,8,12,.92);border-top:1px solid var(--line)}
   </div>
 
   <div id=cc><span id=cctxt></span></div>
-  <div id=bar-wrap><div id=pp>&#10073;&#10073;</div><div id=tl><div id=tlf></div></div><div id=tt>0:00 / 0:00</div></div>
+  <div id=bar-wrap><div id=pp>&#10073;&#10073;</div><div id=tl><div id=tlf></div></div><div id=spd></div><div id=tt>0:00 / 0:00</div></div>
 </div>
 <script>
 var cur=document.getElementById('cur');
@@ -211,17 +214,17 @@ var SCRIPT=[
  {t:36500,f:function(){/* end */}}
 ];
 var END=36500;
-var playing=true,start=performance.now(),raf,elapsed=0;
+var playing=true,start=performance.now(),raf,elapsed=0,speed=1;
 function fmt(ms){ms=Math.max(0,ms);var s=Math.floor(ms/1000);return Math.floor(s/60)+':'+('0'+(s%60)).slice(-2);}
 // Apply the state the demo should be in at time `ms` by replaying every step
 // whose t <= ms, in order (steps are idempotent: they set absolute state).
 function applyAt(ms){for(var i=0;i<SCRIPT.length;i++){if(SCRIPT[i].t<=ms)SCRIPT[i].f();}}
-function seekTo(ms){ms=Math.max(0,Math.min(END,ms));elapsed=ms;start=performance.now()-ms;applyAt(ms);paintBar();}
+function seekTo(ms){ms=Math.max(0,Math.min(END,ms));elapsed=ms;start=performance.now()-ms/speed;applyAt(ms);paintBar();}
 function paintBar(){document.getElementById('tlf').style.width=Math.min(100,100*elapsed/END)+'%';
   document.getElementById('tt').textContent=fmt(elapsed)+' / '+fmt(END);}
 var _lastApplied=-1;
 function tick(now){
-  elapsed=now-start;
+  elapsed=(now-start)*speed;
   // fire any steps crossed since last frame
   for(var i=0;i<SCRIPT.length;i++){if(SCRIPT[i].t>_lastApplied&&SCRIPT[i].t<=elapsed)SCRIPT[i].f();}
   _lastApplied=elapsed;
@@ -231,7 +234,7 @@ function tick(now){
 }
 document.getElementById('pp').onclick=function(){
   playing=!playing;this.innerHTML=playing?'&#10073;&#10073;':'&#9654;';
-  if(playing){start=performance.now()-elapsed;_lastApplied=elapsed;raf=requestAnimationFrame(tick);}
+  if(playing){start=performance.now()-elapsed/speed;_lastApplied=elapsed;raf=requestAnimationFrame(tick);}
   else{cancelAnimationFrame(raf);}
 };
 // click/scrub the timeline to seek
@@ -244,5 +247,12 @@ var dragging=false;
 tl.addEventListener('mousedown',function(e){dragging=true;seekFromEvent(e);});
 window.addEventListener('mousemove',function(e){if(dragging)seekFromEvent(e);});
 window.addEventListener('mouseup',function(){dragging=false;});
+(function(){var rates=[0.25,0.5,1,1.5,2];var box=document.getElementById('spd');
+  rates.forEach(function(r){var b=document.createElement('button');b.textContent=r+'x';if(r===1)b.className='on';
+    b.onclick=function(){
+      // preserve current elapsed across the speed change
+      var e=elapsed;speed=r;start=performance.now()-e/speed;
+      var bs=box.querySelectorAll('button');for(var i=0;i<bs.length;i++)bs[i].className='';b.className='on';};
+    box.appendChild(b);});})();
 window.onload=function(){applyAt(0);_lastApplied=-1;raf=requestAnimationFrame(tick);};
 </script></body></html>

@@ -86,17 +86,17 @@ def managed_of(g):
 def home():
     guides = load_guides()
     cards = "".join(rh.guide_card(g, managed_of(g)) for g in guides) or \
-        "<p style='color:var(--muted)'>No guides yet — generate one above.</p>"
+        "<p style='color:var(--muted)'>No guides yet. Generate one above.</p>"
     hero = """
     <div class=hero><div class=wrap>
       <h1>Know what it takes to get an app's OAuth approved, before you start.</h1>
       <p>Look up any app. Get a guide you can follow and share: how hard it is,
          how long it takes, the exact steps, and where you'll get blocked.</p>
       <form class=search onsubmit="return go(event)">
-        <input id=app name=app placeholder="Try Slack, Gmail or Shopify (only these are live right now)" autocomplete=off required>
+        <input id=app name=app placeholder="Try Notion, Discord, Linear, anything" autocomplete=off required>
         <button id=btn type=submit>Generate guide</button>
       </form>
-      <div class=hint>Not in the library? The agent researches it live, in about 1 to 2 minutes. If the demo has been idle it may take ~30s to wake on the first request.</div>
+      <div class=hint>Not in the library? The agent researches it live from official docs. If the demo has been idle it may take ~30s to wake.</div>
       """+rh.demo_button()+"""
       <div id=live><div class=logbox id=log></div></div>
     </div></div>"""
@@ -134,7 +134,7 @@ def home():
       return false;
     }
     </script>"""
-    return rh.shell("oauth.guide — OAuth setup guides for AI builders", "index.html",
+    return rh.shell("oauth.guide: OAuth setup guides for AI builders", "index.html",
                     hero + lib + script)
 
 
