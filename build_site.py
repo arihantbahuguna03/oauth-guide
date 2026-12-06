@@ -64,6 +64,17 @@ def build_index(guides, ops):
     .lnx:hover{color:var(--ink)}
     .lnh{font-size:19px;font-weight:700;letter-spacing:-.02em;margin:0 0 8px;padding-right:20px}
     .lnp{color:var(--muted);font-size:14px;line-height:1.55;margin:0 0 20px}
+    .acwrap{position:relative;flex:1;display:flex}
+    .acwrap>#appq{flex:1;width:100%}
+    .aclist{position:absolute;top:100%;left:0;right:0;background:#fff;border:1px solid var(--line2);border-top:0;z-index:60;display:none;max-height:300px;overflow:auto}
+    .aclist.on{display:block}
+    .acitem{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 16px;cursor:pointer;font-size:14px;border-bottom:1px solid var(--line)}
+    .acitem:last-child{border-bottom:0}
+    .acitem:hover,.acitem.sel{background:var(--panel2)}
+    .acitem .an{font-weight:600}
+    .acitem .at{font-family:var(--mono);font-size:10px;text-transform:uppercase;letter-spacing:.03em;padding:2px 7px;border:1px solid var(--line);color:var(--muted);white-space:nowrap}
+    .acitem .at.lib{color:#0a7d4b;border-color:#bfe8d4;background:#eefaf3}
+    .acitem .at.gap{color:#9a6a00;border-color:#f0dfb0;background:#fdf6e3}
     .lnbtns{display:flex;gap:10px}
     .lnopen{flex:1;background:var(--ink);color:#fff;border:1px solid var(--ink);font:inherit;font-weight:600;padding:11px 14px;cursor:pointer}
     .lnref{flex:1;background:#fff;color:var(--ink);border:1px solid var(--line2);font:inherit;font-weight:600;padding:11px 14px;cursor:pointer}
@@ -75,7 +86,11 @@ def build_index(guides, ops):
       <p>Look up any app. Get a guide you can follow and share: how hard it is,
          how long it takes, the exact steps, and where you'll get blocked.</p>
       <form class=search onsubmit="return liveGen(event)">
-        <input id=appq placeholder="Try Notion, Discord, Linear, anything" autocomplete=off required>
+        <div class=acwrap>
+          <input id=appq placeholder="Try Gmail, Notion, Linear, anything" autocomplete=off required
+                 oninput="acFilter()" onkeydown="acKey(event)" onfocus="acFilter()">
+          <div id=aclist class=aclist></div>
+        </div>
         <button id=genbtn type=submit>Generate guide</button>
       </form>
       <div class=hint>Not in the library? The agent researches it live from official docs. If the demo has been idle it may take ~30s to wake.</div>
@@ -94,6 +109,55 @@ def build_index(guides, ops):
     <script>
     var BACKEND="https://oauth-guide-zwrm.onrender.com";
     var LIB=__LIBJSON__;
+    // Curated suggestions. type: 'lib' already in library (instant), 'managed'
+    // Composio runs it (connect today), 'gap' no managed app (bring your own).
+    var SUGG=[
+      {n:"GitHub",t:"lib"},{n:"Gmail",t:"lib"},{n:"Slack",t:"lib"},{n:"Shopify",t:"lib"},
+      {n:"Notion",t:"managed"},{n:"Linear",t:"managed"},{n:"Discord",t:"managed"},
+      {n:"Google Drive",t:"managed"},{n:"Google Calendar",t:"managed"},{n:"Dropbox",t:"managed"},
+      {n:"Figma",t:"managed"},{n:"Jira",t:"managed"},{n:"HubSpot",t:"managed"},{n:"Stripe",t:"managed"},
+      {n:"Zoom",t:"managed"},{n:"Trello",t:"managed"},{n:"Asana",t:"managed"},{n:"Salesforce",t:"managed"},
+      {n:"LinkedIn",t:"managed"},{n:"Airtable",t:"managed"},{n:"Intercom",t:"managed"},{n:"Zendesk",t:"managed"},
+      {n:"Google Forms",t:"gap"},{n:"Google Chat",t:"gap"},{n:"Webflow",t:"gap"},{n:"Calendly",t:"managed"}
+    ];
+    var TLABEL={lib:"In library",managed:"Managed",gap:"Supply gap"};
+    var acSel=-1, acMatches=[];
+    function acRender(){
+      var box=document.getElementById('aclist');
+      if(!acMatches.length){box.classList.remove('on');box.innerHTML='';return;}
+      box.innerHTML=acMatches.map(function(m,i){
+        var cls=m.t==='lib'?'lib':(m.t==='gap'?'gap':'');
+        return '<div class="acitem'+(i===acSel?' sel':'')+'" data-i="'+i+'">'+
+               '<span class=an>'+m.n+'</span><span class="at '+cls+'">'+TLABEL[m.t]+'</span></div>';
+      }).join('');
+      box.classList.add('on');
+      box.querySelectorAll('.acitem').forEach(function(el){
+        el.onmousedown=function(e){e.preventDefault();acPick(acMatches[+el.getAttribute('data-i')].n);};
+      });
+    }
+    function acFilter(){
+      var q=document.getElementById('appq').value.trim().toLowerCase();
+      acSel=-1;
+      if(!q){acMatches=SUGG.slice(0,6);acRender();return;}  // show a few on focus
+      acMatches=SUGG.filter(function(m){return m.n.toLowerCase().indexOf(q)>-1;}).slice(0,8);
+      acRender();
+    }
+    function acPick(name){
+      document.getElementById('appq').value=name;
+      document.getElementById('aclist').classList.remove('on');
+      document.getElementById('genbtn').click();
+    }
+    function acKey(e){
+      var box=document.getElementById('aclist');
+      if(!box.classList.contains('on'))return;
+      if(e.key==='ArrowDown'){e.preventDefault();acSel=Math.min(acSel+1,acMatches.length-1);acRender();}
+      else if(e.key==='ArrowUp'){e.preventDefault();acSel=Math.max(acSel-1,0);acRender();}
+      else if(e.key==='Enter'&&acSel>=0){e.preventDefault();acPick(acMatches[acSel].n);}
+      else if(e.key==='Escape'){box.classList.remove('on');}
+    }
+    document.addEventListener('click',function(e){
+      if(!e.target.closest('.acwrap'))document.getElementById('aclist').classList.remove('on');
+    });
     var _pendingSlug=null, _pendingApp=null;
     function lnClose(){ document.getElementById('libnote').classList.remove('on'); }
     function lnShow(app, slug){
