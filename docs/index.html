@@ -83,6 +83,9 @@ section{padding:52px 0}
 /* guide page */
 .gwrap{max-width:760px;margin:0 auto;padding:48px 28px 100px;font-size:15.5px}
 .back{color:var(--muted);font-family:var(--mono);font-size:12px;text-transform:uppercase;letter-spacing:.03em}
+.ghead{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:10px}
+.dlbtn{background:#fff;border:1px solid var(--line2);color:var(--ink);font-family:var(--mono);font-size:11px;text-transform:uppercase;letter-spacing:.03em;padding:6px 12px;cursor:pointer}
+.dlbtn:hover{background:var(--ink);color:#fff}
 .back:hover{color:var(--accent)}
 .gtitle{font-size:36px;letter-spacing:-.03em;margin:18px 0 8px;font-weight:700}
 .gmeta{color:var(--muted);font-size:13.5px;margin-bottom:30px;line-height:1.6}
@@ -189,6 +192,20 @@ footer{border-top:1px solid var(--line);color:var(--muted2);font-family:var(--mo
 #hb-row button{background:var(--ink);color:#fff;border:0;padding:0 15px;font-family:var(--mono);font-size:11.5px;text-transform:uppercase;cursor:pointer}
 #hb-row button:hover{background:var(--accent)}
 </style></head><body><header><div class=wrap><div class=hrow><div class=logo>oauth<span>.guide</span></div><nav><a class="on" href="index.html">Guides</a><a class="" href="pipeline.html">Supply pipeline</a><a class="" href="accuracy.html">Evidence</a></nav></div></div></header>
+    <style>
+    .libnote{position:fixed;inset:0;background:rgba(10,10,10,.45);display:none;align-items:flex-start;justify-content:center;z-index:120;padding-top:16vh}
+    .libnote.on{display:flex}
+    .lncard{position:relative;background:#fff;border:1px solid var(--line2);max-width:460px;width:92%;padding:26px 26px 24px;box-shadow:0 24px 60px rgba(0,0,0,.22)}
+    .lnx{position:absolute;top:10px;right:12px;background:none;border:0;font-size:24px;line-height:1;color:var(--muted);cursor:pointer;padding:4px 8px}
+    .lnx:hover{color:var(--ink)}
+    .lnh{font-size:19px;font-weight:700;letter-spacing:-.02em;margin:0 0 8px;padding-right:20px}
+    .lnp{color:var(--muted);font-size:14px;line-height:1.55;margin:0 0 20px}
+    .lnbtns{display:flex;gap:10px}
+    .lnopen{flex:1;background:var(--ink);color:#fff;border:1px solid var(--ink);font:inherit;font-weight:600;padding:11px 14px;cursor:pointer}
+    .lnref{flex:1;background:#fff;color:var(--ink);border:1px solid var(--line2);font:inherit;font-weight:600;padding:11px 14px;cursor:pointer}
+    .lnref:hover{background:var(--panel2)}
+    .lnopen:hover{opacity:.9}
+    </style>
     <div class=hero><div class=wrap>
       <h1>Know what it takes to get an app's OAuth approved, before you start.</h1>
       <p>Look up any app. Get a guide you can follow and share: how hard it is,
@@ -201,11 +218,26 @@ footer{border-top:1px solid var(--line);color:var(--muted2);font-family:var(--mo
       <div id=live><div class=logbox id=log></div></div>
       <button type=button class=demobtn onclick="dmOpen()"><span class=playtri></span> Watch demo</button>
     </div></div>
+    <div id=libnote class=libnote><div class=lncard>
+      <button class=lnx onclick="lnClose()" aria-label="Close">&times;</button>
+      <div class=lnh id=lnh>This app is already in the library</div>
+      <p class=lnp id=lnp>You can open the ready-made guide, or have the agent research it again from scratch.</p>
+      <div class=lnbtns>
+        <button class=lnopen id=lnopen>Open library guide</button>
+        <button class=lnref id=lnref>Research again</button>
+      </div>
+    </div></div>
     <script>
     var BACKEND="https://oauth-guide-zwrm.onrender.com";
-    function liveGen(e){
-      e.preventDefault();
-      var app=document.getElementById('appq').value.trim(); if(!app)return false;
+    var LIB={"github": "github", "gmail": "gmail", "shopify": "shopify", "slack": "slack"};
+    var _pendingSlug=null, _pendingApp=null;
+    function lnClose(){ document.getElementById('libnote').classList.remove('on'); }
+    function lnShow(app, slug){
+      _pendingApp=app; _pendingSlug=slug;
+      document.getElementById('lnh').textContent=app+' is already in the library';
+      document.getElementById('libnote').classList.add('on');
+    }
+    function runLive(app){
       var btn=document.getElementById('genbtn'); btn.disabled=true; btn.textContent='Working';
       var live=document.getElementById('live'); var log=document.getElementById('log');
       live.classList.add('on'); log.innerHTML='';
@@ -221,8 +253,17 @@ footer{border-top:1px solid var(--line);color:var(--muted2);font-family:var(--mo
       };
       es.onerror=function(){ es.close(); line('The live demo is waking up or unavailable. Try again in ~30s, or browse the ready guides below.');
         btn.disabled=false; btn.textContent='Generate guide'; };
+    }
+    function liveGen(e){
+      e.preventDefault();
+      var app=document.getElementById('appq').value.trim(); if(!app)return false;
+      var slug=LIB[app.toLowerCase()];
+      if(slug){ lnShow(app, slug); return false; }   // already in library: ask first
+      runLive(app);
       return false;
     }
+    document.getElementById('lnopen').onclick=function(){ if(_pendingSlug) window.location='guides/'+_pendingSlug+'.html'; };
+    document.getElementById('lnref').onclick=function(){ lnClose(); if(_pendingApp) runLive(_pendingApp); };
     </script>
     <section><div class=wrap><p class=eyebrow>Guide library</p>
       <div class=grid><a class=card href="guides/github.html"><div class=top><h3>GitHub</h3><span class="tag live">Composio managed</span></div><p>The easiest of the four. You create an OAuth app in developer settings and it works immediately, with no provider review to go public. The only real choice is OAuth app vs the newer, more granular GitHub App.</p><div class=levels><div class=lvl><div class=k>Sign-in</div><div class=tierpill><span class="tnum" style="background:#16a34a">1</span></div><span class=nm>Instant</span></div><div class=lvl><div class=k>Read</div><div class=tierpill><span class="tnum" style="background:#16a34a">1</span></div><span class=nm>Instant</span></div><div class=lvl><div class=k>Write</div><div class=tierpill><span class="tnum" style="background:#16a34a">1</span></div><span class=nm>Instant</span></div></div></a><a class=card href="guides/gmail.html"><div class=top><h3>Gmail</h3><span class="tag live">Composio managed</span></div><p>Moderate difficulty: registering is self-serve, but using real Gmail data (read/write) requires restricted-scope verification and annual security audit (CASA).</p><div class=levels><div class=lvl><div class=k>Sign-in</div><div class=tierpill><span class="tnum" style="background:#16a34a">1</span></div><span class=nm>Instant</span></div><div class=lvl><div class=k>Read</div><div class=tierpill><span class="tnum" style="background:#ea580c">4</span></div><span class=nm>Review + audit</span></div><div class=lvl><div class=k>Write</div><div class=tierpill><span class="tnum" style="background:#ea580c">4</span></div><span class=nm>Review + audit</span></div></div></a><a class=card href="guides/shopify.html"><div class=top><h3>Shopify</h3><span class="tag gap">Supply gap</span></div><p>Moderately straightforward: you self-serve register and configure in the Dev Dashboard or via CLI, but public distribution and some scopes require review or Shopify approval.</p><div class=levels><div class=lvl><div class=k>Sign-in</div><div class=tierpill><span class="tnum" style="background:#16a34a">1</span></div><span class=nm>Instant</span></div><div class=lvl><div class=k>Read</div><div class=tierpill><span class="tnum" style="background:#16a34a">1</span></div><span class=nm>Instant</span></div><div class=lvl><div class=k>Write</div><div class=tierpill><span class="tnum" style="background:#16a34a">1</span></div><span class=nm>Instant</span></div></div></a><a class=card href="guides/slack.html"><div class=top><h3>Slack</h3><span class="tag live">Composio managed</span></div><p>Registering a Slack OAuth app is straightforward (tier 2-3 depending on scope), but getting approval for wide distribution requires review and preparation.</p><div class=levels><div class=lvl><div class=k>Sign-in</div><div class=tierpill><span class="tnum" style="background:#16a34a">1</span></div><span class=nm>Instant</span></div><div class=lvl><div class=k>Read</div><div class=tierpill><span class="tnum" style="background:#65a30d">2</span></div><span class=nm>Review to publish</span></div><div class=lvl><div class=k>Write</div><div class=tierpill><span class="tnum" style="background:#65a30d">2</span></div><span class=nm>Review to publish</span></div></div></a></div></div></section>

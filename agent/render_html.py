@@ -176,6 +176,9 @@ section{padding:52px 0}
 /* guide page */
 .gwrap{max-width:760px;margin:0 auto;padding:48px 28px 100px;font-size:15.5px}
 .back{color:var(--muted);font-family:var(--mono);font-size:12px;text-transform:uppercase;letter-spacing:.03em}
+.ghead{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:10px}
+.dlbtn{background:#fff;border:1px solid var(--line2);color:var(--ink);font-family:var(--mono);font-size:11px;text-transform:uppercase;letter-spacing:.03em;padding:6px 12px;cursor:pointer}
+.dlbtn:hover{background:var(--ink);color:#fff}
 .back:hover{color:var(--accent)}
 .gtitle{font-size:36px;letter-spacing:-.03em;margin:18px 0 8px;font-weight:700}
 .gmeta{color:var(--muted);font-size:13.5px;margin-bottom:30px;line-height:1.6}
@@ -493,7 +496,10 @@ def guide_page(g, managed):
                     "and get their own approved. This is a supply gap.")
     body = f"""
     <div class=gwrap>
-      <a class=back href="../index.html">&larr; All guides</a>
+      <div class=ghead>
+        <a class=back href="../index.html">&larr; All guides</a>
+        <button class=dlbtn onclick="dlGuide()">Download guide</button>
+      </div>
       <h1 class=gtitle>{html.escape(g["app"])}</h1>
       <div class=gmeta>Developer portal <code>{html.escape(g.get("developer_portal_url","not found"))}</code><br>
         Composio managed app: <b style="color:var(--ink)">{managed}</b> &middot; Checked by the agent against official docs</div>
@@ -550,5 +556,20 @@ def guide_page(g, managed):
       }};
       save();paint();
     }})();
+    function dlGuide(){{
+      // Save the current guide as a standalone HTML file (works offline,
+      // keeps the design). Strips interactive-only chrome.
+      var doc=document.documentElement.cloneNode(true);
+      ['#hb-btn','#hb-panel','#dm-back','.dlbtn','script'].forEach(function(sel){{
+        doc.querySelectorAll(sel).forEach(function(n){{n.remove();}});
+      }});
+      var title=document.title.replace(/[^a-z0-9]+/gi,'-').toLowerCase();
+      var htmlStr='<!DOCTYPE html>'+String.fromCharCode(10)+doc.outerHTML;
+      var blob=new Blob([htmlStr],{{type:'text/html'}});
+      var a=document.createElement('a');
+      a.href=URL.createObjectURL(blob); a.download=title+'.html';
+      document.body.appendChild(a); a.click();
+      setTimeout(function(){{URL.revokeObjectURL(a.href); a.remove();}},400);
+    }}
     </script>"""
     return shell(f'{g["app"]} OAuth guide', "", body)

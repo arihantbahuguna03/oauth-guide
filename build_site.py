@@ -52,7 +52,24 @@ def build_index(guides, ops):
         rh.guide_card(g, ops.get(g["app"].lower(), {}).get("on_composio_managed",
                       g.get("_managed", "No"))) for g in guides
     ) or "<p style='color:var(--muted)'>No guides yet.</p>"
+    import json as _json
+    lib_map = {g["app"].lower(): g["_slug"] for g in guides}
+    LIBJSON = _json.dumps(lib_map)
     hero = """
+    <style>
+    .libnote{position:fixed;inset:0;background:rgba(10,10,10,.45);display:none;align-items:flex-start;justify-content:center;z-index:120;padding-top:16vh}
+    .libnote.on{display:flex}
+    .lncard{position:relative;background:#fff;border:1px solid var(--line2);max-width:460px;width:92%;padding:26px 26px 24px;box-shadow:0 24px 60px rgba(0,0,0,.22)}
+    .lnx{position:absolute;top:10px;right:12px;background:none;border:0;font-size:24px;line-height:1;color:var(--muted);cursor:pointer;padding:4px 8px}
+    .lnx:hover{color:var(--ink)}
+    .lnh{font-size:19px;font-weight:700;letter-spacing:-.02em;margin:0 0 8px;padding-right:20px}
+    .lnp{color:var(--muted);font-size:14px;line-height:1.55;margin:0 0 20px}
+    .lnbtns{display:flex;gap:10px}
+    .lnopen{flex:1;background:var(--ink);color:#fff;border:1px solid var(--ink);font:inherit;font-weight:600;padding:11px 14px;cursor:pointer}
+    .lnref{flex:1;background:#fff;color:var(--ink);border:1px solid var(--line2);font:inherit;font-weight:600;padding:11px 14px;cursor:pointer}
+    .lnref:hover{background:var(--panel2)}
+    .lnopen:hover{opacity:.9}
+    </style>
     <div class=hero><div class=wrap>
       <h1>Know what it takes to get an app's OAuth approved, before you start.</h1>
       <p>Look up any app. Get a guide you can follow and share: how hard it is,
@@ -65,11 +82,26 @@ def build_index(guides, ops):
       <div id=live><div class=logbox id=log></div></div>
       """+rh.demo_button()+"""
     </div></div>
+    <div id=libnote class=libnote><div class=lncard>
+      <button class=lnx onclick="lnClose()" aria-label="Close">&times;</button>
+      <div class=lnh id=lnh>This app is already in the library</div>
+      <p class=lnp id=lnp>You can open the ready-made guide, or have the agent research it again from scratch.</p>
+      <div class=lnbtns>
+        <button class=lnopen id=lnopen>Open library guide</button>
+        <button class=lnref id=lnref>Research again</button>
+      </div>
+    </div></div>
     <script>
     var BACKEND="https://oauth-guide-zwrm.onrender.com";
-    function liveGen(e){
-      e.preventDefault();
-      var app=document.getElementById('appq').value.trim(); if(!app)return false;
+    var LIB=__LIBJSON__;
+    var _pendingSlug=null, _pendingApp=null;
+    function lnClose(){ document.getElementById('libnote').classList.remove('on'); }
+    function lnShow(app, slug){
+      _pendingApp=app; _pendingSlug=slug;
+      document.getElementById('lnh').textContent=app+' is already in the library';
+      document.getElementById('libnote').classList.add('on');
+    }
+    function runLive(app){
       var btn=document.getElementById('genbtn'); btn.disabled=true; btn.textContent='Working';
       var live=document.getElementById('live'); var log=document.getElementById('log');
       live.classList.add('on'); log.innerHTML='';
@@ -85,9 +117,19 @@ def build_index(guides, ops):
       };
       es.onerror=function(){ es.close(); line('The live demo is waking up or unavailable. Try again in ~30s, or browse the ready guides below.');
         btn.disabled=false; btn.textContent='Generate guide'; };
+    }
+    function liveGen(e){
+      e.preventDefault();
+      var app=document.getElementById('appq').value.trim(); if(!app)return false;
+      var slug=LIB[app.toLowerCase()];
+      if(slug){ lnShow(app, slug); return false; }   // already in library: ask first
+      runLive(app);
       return false;
     }
+    document.getElementById('lnopen').onclick=function(){ if(_pendingSlug) window.location='guides/'+_pendingSlug+'.html'; };
+    document.getElementById('lnref').onclick=function(){ lnClose(); if(_pendingApp) runLive(_pendingApp); };
     </script>"""
+    hero = hero.replace("__LIBJSON__", LIBJSON)
     lib = f"""
     <section><div class=wrap><p class=eyebrow>Guide library</p>
       <div class=grid>{cards}</div></div></section>

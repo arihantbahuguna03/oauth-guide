@@ -83,6 +83,9 @@ section{padding:52px 0}
 /* guide page */
 .gwrap{max-width:760px;margin:0 auto;padding:48px 28px 100px;font-size:15.5px}
 .back{color:var(--muted);font-family:var(--mono);font-size:12px;text-transform:uppercase;letter-spacing:.03em}
+.ghead{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:10px}
+.dlbtn{background:#fff;border:1px solid var(--line2);color:var(--ink);font-family:var(--mono);font-size:11px;text-transform:uppercase;letter-spacing:.03em;padding:6px 12px;cursor:pointer}
+.dlbtn:hover{background:var(--ink);color:#fff}
 .back:hover{color:var(--accent)}
 .gtitle{font-size:36px;letter-spacing:-.03em;margin:18px 0 8px;font-weight:700}
 .gmeta{color:var(--muted);font-size:13.5px;margin-bottom:30px;line-height:1.6}
@@ -190,7 +193,10 @@ footer{border-top:1px solid var(--line);color:var(--muted2);font-family:var(--mo
 #hb-row button:hover{background:var(--accent)}
 </style></head><body><header><div class=wrap><div class=hrow><div class=logo>oauth<span>.guide</span></div><nav><a class="" href="../index.html">Guides</a><a class="" href="../pipeline.html">Supply pipeline</a><a class="" href="../accuracy.html">Evidence</a></nav></div></div></header>
     <div class=gwrap>
-      <a class=back href="../index.html">&larr; All guides</a>
+      <div class=ghead>
+        <a class=back href="../index.html">&larr; All guides</a>
+        <button class=dlbtn onclick="dlGuide()">Download guide</button>
+      </div>
       <h1 class=gtitle>Slack</h1>
       <div class=gmeta>Developer portal <code>https://api.slack.com/apps</code><br>
         Composio managed app: <b style="color:var(--ink)">Yes</b> &middot; Checked by the agent against official docs</div>
@@ -247,6 +253,21 @@ footer{border-top:1px solid var(--line);color:var(--muted2);font-family:var(--mo
       };
       save();paint();
     })();
+    function dlGuide(){
+      // Save the current guide as a standalone HTML file (works offline,
+      // keeps the design). Strips interactive-only chrome.
+      var doc=document.documentElement.cloneNode(true);
+      ['#hb-btn','#hb-panel','#dm-back','.dlbtn','script'].forEach(function(sel){
+        doc.querySelectorAll(sel).forEach(function(n){n.remove();});
+      });
+      var title=document.title.replace(/[^a-z0-9]+/gi,'-').toLowerCase();
+      var htmlStr='<!DOCTYPE html>'+String.fromCharCode(10)+doc.outerHTML;
+      var blob=new Blob([htmlStr],{type:'text/html'});
+      var a=document.createElement('a');
+      a.href=URL.createObjectURL(blob); a.download=title+'.html';
+      document.body.appendChild(a); a.click();
+      setTimeout(function(){URL.revokeObjectURL(a.href); a.remove();},400);
+    }
     </script><footer><div class=wrap>Built for the Composio APM take-home. Claims are sourced from official docs and fact-checked before they're shown; anything unconfirmed is marked uncertain. Not affiliated with the providers named.</div></footer><div id=dm-back onclick="dmClose(event)"><div id=dm-box><div id=dm-head><div class=dm-tabs><span class=dm-tab data-src="../demo.html" onclick="dmSwitch(this)">Quick tour</span><span class=dm-tab data-src="../demo-full.html" onclick="dmSwitch(this)">Full walkthrough</span></div><span id=dm-x onclick="dmClose(event,true)">&times;</span></div><div class=dm-frame><iframe id=dm-iframe src="" frameborder=0 allow="autoplay; fullscreen" allowfullscreen></iframe></div><video id=dm-video controls style="display:none;width:100%;border-radius:0 0 16px 16px"></video></div></div><script>function dmSetTab(el){var ts=document.querySelectorAll(".dm-tab");for(var i=0;i<ts.length;i++)ts[i].classList.remove("on");if(el)el.classList.add("on");}function dmSwitch(el){dmSetTab(el);var f=document.getElementById("dm-iframe"),v=document.getElementById("dm-video");if(el.getAttribute("data-video")){f.style.display="none";f.src="";v.style.display="block";v.src=el.getAttribute("data-src");v.play();}else{v.style.display="none";v.pause();v.src="";f.style.display="block";f.src=el.getAttribute("data-src");}}function dmOpen(){document.getElementById("dm-back").style.display="flex";var ts=document.querySelectorAll(".dm-tab");if(ts.length)dmSwitch(ts[0]);}function dmClose(e,f){if(f||e.target.id==="dm-back"){document.getElementById("dm-back").style.display="none";document.getElementById("dm-iframe").src="";var v=document.getElementById("dm-video");v.pause();v.src="";}}</script><div id=hb-btn onclick="hbToggle()" title="Ask a question">?</div>
 <div id=hb-panel>
   <div id=hb-head><span>Need a hand?</span><span id=hb-x onclick="hbToggle()">&times;</span></div>
