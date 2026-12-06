@@ -180,6 +180,22 @@ section{padding:52px 0}
 .gtitle{font-size:36px;letter-spacing:-.03em;margin:18px 0 8px;font-weight:700}
 .gmeta{color:var(--muted);font-size:13.5px;margin-bottom:30px;line-height:1.6}
 .gmeta code{font-family:var(--mono);font-size:12.5px;color:var(--ink)}
+.pathbox{border:1px solid var(--line2);margin-bottom:30px}
+.pathbox.managed{border-left:4px solid #16a34a}
+.pathbox.gap{border-left:4px solid #ca8a04}
+.pb-head{padding:16px 20px;border-bottom:1px solid var(--line)}
+.pb-tag{display:block;font-family:var(--mono);font-size:12px;text-transform:uppercase;letter-spacing:.05em;font-weight:600}
+.pathbox.managed .pb-tag{color:#0a7d4b}
+.pathbox.gap .pb-tag{color:#9a6a00}
+.pb-sub{display:block;margin-top:5px;font-size:14.5px;color:var(--ink)}
+.pb-cols{display:grid;grid-template-columns:1fr 1fr;gap:0}
+.pb-col{padding:16px 20px}
+.pb-col:first-child{border-right:1px solid var(--line)}
+.pb-k{font-family:var(--mono);font-size:10.5px;text-transform:uppercase;letter-spacing:.04em;color:var(--muted2);font-weight:500;margin-bottom:10px}
+.pb-col ul{margin:0;padding-left:16px}
+.pb-col li{font-size:13px;line-height:1.5;margin-bottom:7px;color:var(--ink)}
+.pb-col li:last-child{margin-bottom:0}
+@media(max-width:640px){.pb-cols{grid-template-columns:1fr}.pb-col:first-child{border-right:0;border-bottom:1px solid var(--line)}}
 .verdict{background:var(--panel2);border:1px solid var(--line);border-left:3px solid var(--accent);
   padding:20px 22px;font-size:17px;line-height:1.55;margin-bottom:38px}
 .lvlbar{display:grid;grid-template-columns:repeat(3,1fr);gap:0;margin-bottom:32px;border:1px solid var(--line);border-right:0}
@@ -361,6 +377,43 @@ def refs_inline(g, ids):
     return f' <span class=ref>{" ".join(out)}</span>' if out else ""
 
 
+def path_banner(app, managed):
+    """The first thing a developer sees: which path applies to them. Composio's
+    managed OAuth changes the problem entirely, so this is front and centre."""
+    app = html.escape(app)
+    if managed == "Yes":
+        return (
+            '<div class="pathbox managed">'
+            '<div class=pb-head><span class=pb-tag>Composio manages this</span>'
+            '<span class=pb-sub>You may not need to register your own OAuth app at all</span></div>'
+            '<div class=pb-cols>'
+            '<div class=pb-col><div class=pb-k>The short path</div>'
+            f'<ul><li>Connect {app} through Composio with its managed app.</li>'
+            '<li>No app registration, no client credentials, no provider review for basic use.</li>'
+            '<li>Check the scopes and limits below so you know what the managed app can and cannot do.</li></ul></div>'
+            '<div class=pb-col><div class=pb-k>Bring your own app only if</div>'
+            '<ul><li>you need your own brand on the consent screen,</li>'
+            '<li>you need scopes the managed app does not cover,</li>'
+            '<li>or you need your own rate limits. Then follow the steps below.</li></ul></div>'
+            '</div></div>'
+        )
+    return (
+        '<div class="pathbox gap">'
+        '<div class=pb-head><span class=pb-tag>Supply gap: bring your own app</span>'
+        f'<span class=pb-sub>Composio has no managed app for {app}, so you register and get your own approved</span></div>'
+        '<div class=pb-cols>'
+        '<div class=pb-col><div class=pb-k>What you own</div>'
+        '<ul><li>Research the provider and create your own OAuth app.</li>'
+        '<li>Configure the redirect URI and scopes.</li>'
+        '<li>Complete any provider review or verification.</li></ul></div>'
+        '<div class=pb-col><div class=pb-k>Then wire it into Composio</div>'
+        '<ul><li>Add your client ID and secret to Composio as a custom auth config.</li>'
+        '<li>Point the provider redirect URI at Composio\'s callback.</li>'
+        '<li>Test one real connection before you ship.</li></ul></div>'
+        '</div></div>'
+    )
+
+
 def time_badge(status, value):
     """Show an evidence badge next to a time value so an estimate never reads as
     a documented, guaranteed timeline (the thing a developer might commit to)."""
@@ -423,6 +476,7 @@ def guide_page(g, managed):
       <h1 class=gtitle>{html.escape(g["app"])}</h1>
       <div class=gmeta>Developer portal <code>{html.escape(g.get("developer_portal_url","not found"))}</code><br>
         Composio managed app: <b style="color:var(--ink)">{managed}</b> &middot; Checked by the agent against official docs</div>
+      {path_banner(g["app"], managed)}
       <div class=verdict>{html.escape(g.get("verdict",""))}</div>
       <div class=lvlbar>{lvlbar}</div>
       <div class=gsec><h2>Time to expect</h2>

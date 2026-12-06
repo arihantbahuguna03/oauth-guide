@@ -87,6 +87,22 @@ section{padding:52px 0}
 .gtitle{font-size:36px;letter-spacing:-.03em;margin:18px 0 8px;font-weight:700}
 .gmeta{color:var(--muted);font-size:13.5px;margin-bottom:30px;line-height:1.6}
 .gmeta code{font-family:var(--mono);font-size:12.5px;color:var(--ink)}
+.pathbox{border:1px solid var(--line2);margin-bottom:30px}
+.pathbox.managed{border-left:4px solid #16a34a}
+.pathbox.gap{border-left:4px solid #ca8a04}
+.pb-head{padding:16px 20px;border-bottom:1px solid var(--line)}
+.pb-tag{display:block;font-family:var(--mono);font-size:12px;text-transform:uppercase;letter-spacing:.05em;font-weight:600}
+.pathbox.managed .pb-tag{color:#0a7d4b}
+.pathbox.gap .pb-tag{color:#9a6a00}
+.pb-sub{display:block;margin-top:5px;font-size:14.5px;color:var(--ink)}
+.pb-cols{display:grid;grid-template-columns:1fr 1fr;gap:0}
+.pb-col{padding:16px 20px}
+.pb-col:first-child{border-right:1px solid var(--line)}
+.pb-k{font-family:var(--mono);font-size:10.5px;text-transform:uppercase;letter-spacing:.04em;color:var(--muted2);font-weight:500;margin-bottom:10px}
+.pb-col ul{margin:0;padding-left:16px}
+.pb-col li{font-size:13px;line-height:1.5;margin-bottom:7px;color:var(--ink)}
+.pb-col li:last-child{margin-bottom:0}
+@media(max-width:640px){.pb-cols{grid-template-columns:1fr}.pb-col:first-child{border-right:0;border-bottom:1px solid var(--line)}}
 .verdict{background:var(--panel2);border:1px solid var(--line);border-left:3px solid var(--accent);
   padding:20px 22px;font-size:17px;line-height:1.55;margin-bottom:38px}
 .lvlbar{display:grid;grid-template-columns:repeat(3,1fr);gap:0;margin-bottom:32px;border:1px solid var(--line);border-right:0}
@@ -173,6 +189,7 @@ footer{border-top:1px solid var(--line);color:var(--muted2);font-family:var(--mo
       <h1 class=gtitle>Slack</h1>
       <div class=gmeta>Developer portal <code>https://api.slack.com/apps</code><br>
         Composio managed app: <b style="color:var(--ink)">Yes</b> &middot; Checked by the agent against official docs</div>
+      <div class="pathbox managed"><div class=pb-head><span class=pb-tag>Composio manages this</span><span class=pb-sub>You may not need to register your own OAuth app at all</span></div><div class=pb-cols><div class=pb-col><div class=pb-k>The short path</div><ul><li>Connect Slack through Composio with its managed app.</li><li>No app registration, no client credentials, no provider review for basic use.</li><li>Check the scopes and limits below so you know what the managed app can and cannot do.</li></ul></div><div class=pb-col><div class=pb-k>Bring your own app only if</div><ul><li>you need your own brand on the consent screen,</li><li>you need scopes the managed app does not cover,</li><li>or you need your own rate limits. Then follow the steps below.</li></ul></div></div></div>
       <div class=verdict>Registering a Slack OAuth app is straightforward (tier 2-3 depending on scope), but getting approval for wide distribution requires review and preparation.</div>
       <div class=lvlbar><div class=lvlcard><div class=h>Sign-in</div><div class=t><span class="tnum" style="background:#16a34a">1</span><span class=nm>Instant</span></div><div class=g>No review needed; self-serving via Sign in with Slack OpenID flow</div></div><div class=lvlcard><div class=h>Read access</div><div class=t><span class="tnum" style="background:#65a30d">2</span><span class=nm>Review to publish</span></div><div class=g>Scopes work now, but &#x27;unapproved_scope&#x27; error if published app requests scopes not reviewed</div></div><div class=lvlcard><div class=h>Write access</div><div class=t><span class="tnum" style="background:#65a30d">2</span><span class=nm>Review to publish</span></div><div class=g>Same as read: publish-scope review required in distribution workflow</div></div></div>
       <div class=gsec><h2>Time to expect</h2>
