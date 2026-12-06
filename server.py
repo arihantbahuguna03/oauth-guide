@@ -11,9 +11,11 @@ your machine; the key never leaves it.
 """
 
 import json
+import os
 import queue
 import sys
 import threading
+import time
 from pathlib import Path
 
 from dotenv import load_dotenv
@@ -28,6 +30,30 @@ import guide_agent as ag          # noqa: E402
 import render_html as rh          # noqa: E402
 
 app = Flask(__name__)
+
+# --- Public-demo safety: rate limit + daily cap ------------------------------
+# Live generation spends real OpenAI credits, so on a public host we cap it.
+# These are deliberately conservative; a developer can still try an app or two.
+COOLDOWN_SEC = int(os.getenv("GEN_COOLDOWN_SEC", "30"))      # per IP
+DAILY_CAP = int(os.getenv("GEN_DAILY_CAP", "40"))           # across everyone
+_last_by_ip = {}
+_day = {"date": time.strftime("%Y-%m-%d"), "count": 0}
+
+def _rate_check(ip):
+    today = time.strftime("%Y-%m-%d")
+    if _day["date"] != today:
+        _day["date"] = today; _day["count"] = 0
+    if _day["count"] >= DAILY_CAP:
+        return "The live demo has hit today's cap. Try the pre-built guides, or come back tomorrow."
+    last = _last_by_ip.get(ip, 0)
+    if time.time() - last < COOLDOWN_SEC:
+        wait = int(COOLDOWN_SEC - (time.time() - last))
+        return f"One generation at a time on the demo. Try again in {wait}s."
+    return None
+
+def _rate_commit(ip):
+    _last_by_ip[ip] = time.time()
+    _day["count"] += 1
 
 GUIDES = ROOT / "guides"
 DATA = ROOT / "data"
@@ -111,6 +137,13 @@ def generate():
     app_name = (request.args.get("app") or "").strip()
     if not app_name:
         return Response("missing app", status=400)
+    ip = request.headers.get("X-Forwarded-For", request.remote_addr or "?").split(",")[0].strip()
+    blocked = _rate_check(ip)
+    if blocked:
+        def one(msg):
+            yield f"data: {json.dumps({'error': msg})}\n\n"
+        return Response(one(blocked), mimetype="text/event-stream")
+    _rate_commit(ip)
 
     q: "queue.Queue" = queue.Queue()
 
@@ -177,4 +210,4 @@ if __name__ == "__main__":
     if not __import__("os").getenv("OPENAI_API_KEY"):
         print("WARNING: OPENAI_API_KEY not set. Copy .env.example to .env and add your key.")
     print("Open http://localhost:5000")
-    app.run(port=5000, threaded=True)
+    app.run(host="0.0.0.0", port=int(os.getenv("PORT", "5000")), threaded=True)

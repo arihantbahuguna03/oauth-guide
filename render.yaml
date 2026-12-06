@@ -1,0 +1,16 @@
+services:
+  - type: web
+    name: oauth-guide
+    runtime: python
+    plan: free
+    buildCommand: pip install -r requirements.txt
+    startCommand: python server.py
+    envVars:
+      - key: OPENAI_API_KEY
+        sync: false          # set in the Render dashboard, never committed
+      - key: GUIDE_MODEL
+        value: gpt-4.1
+      - key: GEN_COOLDOWN_SEC
+        value: "30"
+      - key: GEN_DAILY_CAP
+        value: "40"
