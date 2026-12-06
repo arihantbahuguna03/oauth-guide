@@ -116,7 +116,7 @@ def build_index(guides, ops):
       {n:"Notion",t:"managed"},{n:"Linear",t:"managed"},{n:"Discord",t:"managed"},
       {n:"Google Drive",t:"managed"},{n:"Google Calendar",t:"managed"},{n:"Dropbox",t:"managed"},
       {n:"Figma",t:"managed"},{n:"Jira",t:"managed"},{n:"HubSpot",t:"managed"},{n:"Stripe",t:"managed"},
-      {n:"Zoom",t:"managed"},{n:"Trello",t:"managed"},{n:"Asana",t:"managed"},{n:"Salesforce",t:"managed"},
+      {n:"Zoom",t:"lib"},{n:"Trello",t:"managed"},{n:"Asana",t:"managed"},{n:"Salesforce",t:"managed"},
       {n:"LinkedIn",t:"managed"},{n:"Airtable",t:"managed"},{n:"Intercom",t:"managed"},{n:"Zendesk",t:"managed"},
       {n:"Google Forms",t:"gap"},{n:"Google Chat",t:"gap"},{n:"Webflow",t:"gap"},{n:"Calendly",t:"managed"}
     ];
@@ -143,9 +143,11 @@ def build_index(guides, ops):
       acRender();
     }
     function acPick(name){
-      document.getElementById('appq').value=name;
+      // Fill the box only. Research starts only when the user presses Generate.
+      var inp=document.getElementById('appq');
+      inp.value=name;
       document.getElementById('aclist').classList.remove('on');
-      document.getElementById('genbtn').click();
+      inp.focus();
     }
     function acKey(e){
       var box=document.getElementById('aclist');

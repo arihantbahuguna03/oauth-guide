@@ -3,3 +3,4 @@ GitHub,Yes,1,1,1,Live,Self-serve. Sign-in with no scope or basic user scopes nee
 Gmail,Yes,1,4,4,Live,Restricted-scope OAuth verification plus annual security assessment (CASA) if storing/transmitting data,Restricted-scope verification can take several weeks; sensitive-scope timing is not stated in official docs,9,7,2026-12-06
 Shopify,No,1,1,1,Guide ready,Shopify approval needed before declaring read_all_orders,App Store review time is not stated by Shopify,7,6,2026-12-06
 Slack,Yes,1,2,2,Live,"Scopes work now, but 'unapproved_scope' error if published app requests scopes not reviewed",Preliminary review up to 10 business days; functional review up to 10 weeks for new submissions (6 weeks for updates),10,9,2026-12-06
+Zoom,No,1,1,1,Guide ready,Publishing to external users requires Zoom's app publication review,Publication review time is not stated by Zoom,5,5,2026-12-07

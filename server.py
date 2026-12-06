@@ -67,11 +67,23 @@ GUIDES = ROOT / "guides"
 DATA = ROOT / "data"
 
 
-def load_guides():
+# The four curated, hand-reviewed guides shipped in the repo. Anything else in
+# guides/ was generated live; it only counts as "in the library" once a user
+# explicitly adds it (sets _added in its JSON).
+LIBRARY_SLUGS = {"github", "gmail", "slack", "shopify", "zoom"}
+
+
+def _in_library(g):
+    return g["_slug"] in LIBRARY_SLUGS or bool(g.get("_added"))
+
+
+def load_guides(library_only=False):
     out = []
     for js in sorted(GUIDES.glob("*.json")):
         g = json.loads(js.read_text())
         g["_slug"] = js.stem
+        if library_only and not _in_library(g):
+            continue
         out.append(g)
     return out
 
@@ -84,7 +96,7 @@ def managed_of(g):
 
 @app.get("/")
 def home():
-    guides = load_guides()
+    guides = load_guides(library_only=True)
     cards = "".join(rh.guide_card(g, managed_of(g)) for g in guides) or \
         "<p style='color:var(--muted)'>No guides yet. Generate one above.</p>"
     hero = """
@@ -197,7 +209,28 @@ def guide(slug):
         return redirect("/")
     g = json.loads(js.read_text())
     g["_slug"] = slug
+    # Tell the page whether this is a curated library guide, a generated guide
+    # already added to the library, or a fresh generation not yet added.
+    if slug in LIBRARY_SLUGS:
+        g["_state"] = "library"
+    elif g.get("_added"):
+        g["_state"] = "added"
+    else:
+        g["_state"] = "generated"
     return rh.guide_page(g, managed_of(g))
+
+
+@app.get("/add")
+def add_to_library():
+    """Promote a generated guide into the library grid (this running instance)."""
+    slug = (request.args.get("app") or "").strip().lower()
+    js = GUIDES / f"{slug}.json"
+    if not js.exists() or slug in LIBRARY_SLUGS:
+        return Response(json.dumps({"ok": False}), mimetype="application/json")
+    g = json.loads(js.read_text())
+    g["_added"] = True
+    js.write_text(json.dumps(g, indent=2))
+    return Response(json.dumps({"ok": True, "slug": slug}), mimetype="application/json")
 
 
 # ---------- demo animation ----------

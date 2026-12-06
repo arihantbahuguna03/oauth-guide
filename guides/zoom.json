@@ -1,0 +1,71 @@
+{
+  "app": "Zoom",
+  "developer_portal_url": "https://marketplace.zoom.us/",
+  "_managed": "No",
+  "verdict": "Moderate difficulty: creating a General OAuth app is self-serve and instant, but using it with external users in production requires Zoom's app publication review.",
+  "permission_levels": [
+    {
+      "level": "sign_in",
+      "example_scopes": ["user:read"],
+      "tier": 1,
+      "main_gate": "Self-serve: build a General app in the Marketplace, no review to create and test",
+      "claim_ids": ["c0", "c1"]
+    },
+    {
+      "level": "read",
+      "example_scopes": ["meeting:read", "user:read"],
+      "tier": 1,
+      "main_gate": "Standard read scopes work in development immediately; publishing to external users needs review (see below)",
+      "claim_ids": ["c2"]
+    },
+    {
+      "level": "write",
+      "example_scopes": ["meeting:write"],
+      "tier": 1,
+      "main_gate": "Standard write scopes work in development immediately; publishing to external users needs review (see below)",
+      "claim_ids": ["c2"]
+    },
+    {
+      "level": "publish (external users)",
+      "example_scopes": ["any scope, published app"],
+      "tier": 3,
+      "main_gate": "To let users outside your account install the app, you must submit it through Zoom's publication review"
+    }
+  ],
+  "time": {
+    "hands_on": "Not stated in docs",
+    "hands_on_status": "estimated",
+    "waiting": "Publication review time is not stated by Zoom",
+    "waiting_status": "unknown"
+  },
+  "have_ready": [
+    "A Zoom account with developer permissions",
+    "OAuth redirect URL for your app",
+    "The scopes your app needs",
+    "App basic information (name, management type, home URL) for the Marketplace listing"
+  ],
+  "steps": [
+    {"who": "You", "text": "Sign in to the Zoom App Marketplace and open the Develop menu, then Build App.", "claim_ids": ["c0"]},
+    {"who": "You", "text": "Select General App and click Create.", "claim_ids": ["c1"]},
+    {"who": "You", "text": "On Basic Information, choose how the app is managed (user-managed or admin-managed) and note your generated Client ID and Client Secret (development credentials differ from production).", "claim_ids": ["c3"]},
+    {"who": "You", "text": "In the OAuth section, set your OAuth redirect URL.", "claim_ids": ["c4"]},
+    {"who": "You", "text": "On the Scopes page, add the scopes your app needs.", "claim_ids": ["c2"]},
+    {"who": "You", "text": "Test the app with internal users on your own account.", "claim_ids": ["c0"]},
+    {"who": "You", "text": "To make it available to users outside your account, submit the app for Zoom's publication review.", "claim_ids": ["c2"]}
+  ],
+  "gotchas": [
+    "Development credentials and production credentials are different; swap to production credentials only when you publish.",
+    "A General OAuth app works for your own account immediately, but external users can only install it after it is published."
+  ],
+  "if_blocked": [
+    "If external users cannot install the app, it has not been published yet: submit it through the Marketplace publication flow.",
+    "For server-to-server automation with no user login, create a Server-to-Server OAuth app instead of a General app."
+  ],
+  "claims": [
+    {"id": "c0", "text": "You build a Zoom OAuth app by signing in to the Zoom App Marketplace and choosing Develop then Build App", "label": "sourced", "check": "supported", "check_note": "Zoom's Create an OAuth app docs state you log in to the Marketplace, click Develop and select Build App.", "source_url": "https://developers.zoom.us/docs/integrations/create/"},
+    {"id": "c1", "text": "You select General App and click Create to make an OAuth app", "label": "sourced", "check": "supported", "check_note": "Zoom docs state: on the app creation screen, select General app and click Create.", "source_url": "https://developers.zoom.us/docs/integrations/create/"},
+    {"id": "c2", "text": "A General OAuth app works for your own account immediately, but reaching users outside your account requires Zoom publication review", "label": "sourced", "check": "supported", "check_note": "Zoom's build flow docs describe testing with internal users, then publishing the app on the Marketplace for external availability, with separate development and production credentials.", "source_url": "https://developers.zoom.us/docs/build-flow/quick-start-guide/"},
+    {"id": "c3", "text": "The build flow automatically generates app credentials (client ID and client secret), and development credentials differ from production credentials", "label": "sourced", "check": "supported", "check_note": "Zoom docs state the build flow automatically generates client ID and secret, and that development credentials differ from production credentials.", "source_url": "https://developers.zoom.us/docs/integrations/create/"},
+    {"id": "c4", "text": "You set an OAuth redirect URL in the OAuth Information section of the app", "label": "sourced", "check": "supported", "check_note": "Zoom's Create an OAuth app docs describe setting the OAuth redirect URL in the OAuth Information section.", "source_url": "https://developers.zoom.us/docs/integrations/create.md"}
+  ]
+}

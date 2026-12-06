@@ -86,6 +86,14 @@ section{padding:52px 0}
 .ghead{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:10px}
 .dlbtn{background:#fff;border:1px solid var(--line2);color:var(--ink);font-family:var(--mono);font-size:11px;text-transform:uppercase;letter-spacing:.03em;padding:6px 12px;cursor:pointer}
 .dlbtn:hover{background:var(--ink);color:#fff}
+.genbar{border:1px solid #eab308;background:#fffbeb;padding:14px 18px;margin:0 0 24px}
+.gbrow{display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap}
+.gbh{font-family:var(--mono);font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:#92600a;margin-bottom:5px}
+.gbp{font-size:13.5px;color:var(--muted);max-width:560px;line-height:1.5}
+.gbadd{background:var(--ink);color:#fff;border:1px solid var(--ink);font-family:var(--mono);font-size:11px;text-transform:uppercase;letter-spacing:.03em;padding:9px 16px;cursor:pointer;white-space:nowrap}
+.gbadd:hover{background:var(--accent)}
+.gbadd:disabled{opacity:.5;cursor:default}
+.gbopen{font-family:var(--mono);font-size:11px;text-transform:uppercase;letter-spacing:.03em;color:var(--accent);text-decoration:none;white-space:nowrap}
 .back:hover{color:var(--accent)}
 .gtitle{font-size:36px;letter-spacing:-.03em;margin:18px 0 8px;font-weight:700}
 .gmeta{color:var(--muted);font-size:13.5px;margin-bottom:30px;line-height:1.6}
@@ -197,6 +205,7 @@ footer{border-top:1px solid var(--line);color:var(--muted2);font-family:var(--mo
         <a class=back href="../index.html">&larr; All guides</a>
         <button class=dlbtn onclick="dlGuide()">Download guide</button>
       </div>
+      
       <h1 class=gtitle>Gmail</h1>
       <div class=gmeta>Developer portal <code>https://console.cloud.google.com/apis/credentials</code><br>
         Composio managed app: <b style="color:var(--ink)">Yes</b> &middot; Checked by the agent against official docs</div>
@@ -253,11 +262,21 @@ footer{border-top:1px solid var(--line);color:var(--muted2);font-family:var(--mo
       };
       save();paint();
     })();
+    function addLib(slug){
+      var btn=document.querySelector('.gbadd'); if(btn){btn.disabled=true;btn.textContent='Adding';}
+      fetch('/add?app='+encodeURIComponent(slug)).then(function(r){return r.json();})
+        .then(function(d){
+          if(d&&d.ok){
+            var a=document.getElementById('genbar'); if(a)a.style.display='none';
+            var b=document.getElementById('genbar-done'); if(b)b.style.display='block';
+          } else { if(btn){btn.disabled=false;btn.textContent='Add to library';} }
+        }).catch(function(){ if(btn){btn.disabled=false;btn.textContent='Add to library';} });
+    }
     function dlGuide(){
       // Save the current guide as a standalone HTML file (works offline,
       // keeps the design). Strips interactive-only chrome.
       var doc=document.documentElement.cloneNode(true);
-      ['#hb-btn','#hb-panel','#dm-back','.dlbtn','script'].forEach(function(sel){
+      ['#hb-btn','#hb-panel','#dm-back','.dlbtn','.demobtn','nav','.back','.genbar','script'].forEach(function(sel){
         doc.querySelectorAll(sel).forEach(function(n){n.remove();});
       });
       var title=document.title.replace(/[^a-z0-9]+/gi,'-').toLowerCase();

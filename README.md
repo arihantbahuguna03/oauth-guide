@@ -17,7 +17,7 @@ Before an agent can act in Gmail, Slack or Shopify, someone has to register an O
 
 | Part | What it does |
 |---|---|
-| **Guide library** | Four ready-to-use guides (GitHub, Gmail, Slack, Shopify), each with a managed-vs-bring-your-own decision up top, a per-permission difficulty rating, exact steps, and where you'll get blocked |
+| **Guide library** | Five ready-to-use guides (GitHub, Gmail, Slack, Shopify, Zoom), each with a managed-vs-bring-your-own decision up top, a per-permission difficulty rating, exact steps, and where you'll get blocked |
 | **Live generation** | Type any app the library doesn't have. A hosted agent researches the provider's official docs in real time, rates the tiers, drafts the guide, and runs a second fact-check pass, and you watch the steps stream, then land on the finished guide (demonstrated live for Notion and Linear) |
 | **Evidence page** | Every atomic claim across all guides, each labelled Sourced or Uncertain, then fact-checked supported / contradicted / unsupported against its cited source, with the source link |
 | **Supply pipeline** | The library viewed as Composio's supply function: what's live, what's a gap, and the health of the evidence. Every number is computed from the real guide records |
@@ -43,12 +43,12 @@ Why per permission level: Gmail sign-in is Tier 1, but reading mail is Tier 4. O
 
 The agent runs a second pass that re-checks every claim against its cited source and marks it supported, contradicted, or unsupported. Anything not supported is labelled **Uncertain** and is never allowed to appear as a confident instruction or a guaranteed timeline.
 
-Across the four library guides, as of the last build:
+Across the library guides, as of the last build:
 
 | | Count |
 |---|---|
-| Atomic claims checked | 34 |
-| Supported | 30 |
+| Atomic claims checked | 39 |
+| Supported | 35 |
 | Contradicted | 1 |
 | Unsupported | 3 |
 | **Pass rate** | **88%** |
@@ -59,11 +59,11 @@ The contradicted and unsupported claims are shown on the Evidence page, not hidd
 
 This is where the submission is deliberately straight with you:
 
-- **Nothing has been verified by a real hands-on setup yet.** All timings and gates come from each provider's official docs, read and fact-checked by the agent, not from me personally registering and submitting each app. The site says this plainly (0/4 hand-verified) and the pipeline's next stage is exactly that: run each setup by hand and upgrade confirmed claims from Sourced to Verified.
+- **Nothing has been verified by a real hands-on setup yet.** All timings and gates come from each provider's official docs, read and fact-checked by the agent, not from me personally registering and submitting each app. The site says this plainly (0 hand-verified) and the pipeline's next stage is exactly that: run each setup by hand and upgrade confirmed claims from Sourced to Verified.
 - **Approval times come from docs, not experience** so they're ranges, labelled "from docs" or "not documented," and never a promised number.
 - **The agent can be wrong.** That's why every claim carries a label and the Evidence page exists.
 - **Live generation runs on a free tier**, so the first request after idle is slow, and it's rate-capped (30s per IP, 40/day) to keep cost near zero.
-- **Four apps done with a visible evidence trail, not forty done shallowly.** The library is a demonstration; live generation is how it reaches 100+.
+- **A handful of apps done with a visible evidence trail, not forty done shallowly.** The library is a demonstration; live generation is how it reaches 100+.
 
 ## Supply pipeline (how I'd run this at Composio)
 
@@ -85,7 +85,7 @@ Cheapest supply wins to look at first: Composio already runs verified Google OAu
 
 ## Time spent
 
-~7 hours, roughly 2h on the agent/engine, 1.5h on the four guides and fact-checking, 1.5h on the site and design, 1h on live-generation deploy (GitHub Pages + Render), 1h on the demo, evidence and supply-pipeline views.
+~7 hours, roughly 2h on the agent/engine, 1.5h on the guides and fact-checking, 1.5h on the site and design, 1h on live-generation deploy (GitHub Pages + Render), 1h on the demo, evidence and supply-pipeline views.
 
 ## About me
 
