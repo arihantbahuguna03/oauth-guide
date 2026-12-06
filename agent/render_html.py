@@ -323,8 +323,8 @@ def shell(title, active, body):
         f"<div class=logo>oauth<span>.guide</span></div><nav>{nav}</nav></div></div></header>"
         f"{body}"
         f"<footer><div class=wrap>Built for the Composio APM take-home. "
-        f"Guides are agent-generated; every claim is sourced or marked uncertain, "
-        f"then fact-checked. Not affiliated with the providers named.</div></footer>"
+        f"Claims are sourced from official docs and fact-checked before they're shown; "
+        f"anything unconfirmed is marked uncertain. Not affiliated with the providers named.</div></footer>"
         + demo_modal() + HELP_BOT +
         "</body></html>"
     )
