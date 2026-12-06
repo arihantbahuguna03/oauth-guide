@@ -224,6 +224,10 @@ section{padding:52px 0}
 .chip{font-size:14px;padding:14px 16px;background:var(--panel2);border-right:1px solid var(--line);color:var(--ink);display:flex;flex-direction:column;gap:5px}
 .chip .cl{font-family:var(--mono);font-size:10.5px;text-transform:uppercase;letter-spacing:.04em;color:var(--muted2);font-weight:500}
 .chip b{color:var(--ink);font-weight:600;line-height:1.4}
+.tbadge{display:inline-block;margin-top:7px;font-family:var(--mono);font-size:9.5px;text-transform:uppercase;letter-spacing:.03em;padding:2px 7px;border:1px solid;width:fit-content}
+.tbadge.doc{color:#0a7d4b;border-color:#bfe8d4;background:#eefaf3}
+.tbadge.est{color:#9a6a00;border-color:#f0dfb0;background:#fdf6e3}
+.tbadge.unk{color:var(--muted);border-color:var(--line);background:var(--panel2)}
 .ev{width:100%;border-collapse:collapse;font-size:12.5px;margin-top:8px}
 .ev th,.ev td{border:1px solid var(--line);padding:9px 11px;text-align:left;vertical-align:top}
 .ev th{background:var(--panel2);color:var(--muted);font-family:var(--mono);font-size:11px;text-transform:uppercase;letter-spacing:.03em;font-weight:500}
@@ -357,6 +361,26 @@ def refs_inline(g, ids):
     return f' <span class=ref>{" ".join(out)}</span>' if out else ""
 
 
+def time_badge(status, value):
+    """Show an evidence badge next to a time value so an estimate never reads as
+    a documented, guaranteed timeline (the thing a developer might commit to)."""
+    v = (value or "").lower()
+    st = (status or "").lower()
+    if not st:
+        # infer when the agent didn't tag it: docs rarely state hands-on time
+        if "not stated" in v or "not documented" in v or not v:
+            st = "unknown"
+        elif "~" in v or "approx" in v or "estimate" in v or "roughly" in v:
+            st = "estimated"
+        else:
+            st = "documented"
+    if st == "documented":
+        return '<span class="tbadge doc">From docs</span>'
+    if st == "estimated":
+        return '<span class="tbadge est">Estimated, not guaranteed</span>'
+    return '<span class="tbadge unk">Not documented</span>'
+
+
 def guide_page(g, managed):
     by = {p.get("level"): p for p in g.get("permission_levels", [])}
     lvlbar = ""
@@ -402,8 +426,10 @@ def guide_page(g, managed):
       <div class=verdict>{html.escape(g.get("verdict",""))}</div>
       <div class=lvlbar>{lvlbar}</div>
       <div class=gsec><h2>Time to expect</h2>
-        <div class=chips><span class=chip><span class=cl>Hands-on work</span><b>{html.escape(t.get("hands_on","not stated"))}</b></span>
-        <span class=chip><span class=cl>Waiting on approval</span><b>{html.escape(t.get("waiting","not stated"))}</b></span></div></div>
+        <div class=chips>
+          <span class=chip><span class=cl>Hands-on work</span><b>{html.escape(t.get("hands_on","not stated"))}</b>{time_badge(t.get("hands_on_status"), t.get("hands_on",""))}</span>
+          <span class=chip><span class=cl>Waiting on approval</span><b>{html.escape(t.get("waiting","not stated"))}</b>{time_badge(t.get("waiting_status"), t.get("waiting",""))}</span>
+        </div></div>
       {"<div class=gsec><h2>Have ready before you start</h2><ul class=bul>"+have+"</ul></div>" if have else ""}
       <div class=gsec><div class=stephead><h2>Your progress</h2>
         <span id=prog-label class=muted>0 of {len(g.get("steps",[]))} done</span></div>
@@ -420,27 +446,33 @@ def guide_page(g, managed):
     </div>
     <script>
     (function(){{
-      var KEY='oauthguide:'+location.pathname.split('/').pop();
-      var done=JSON.parse(localStorage.getItem(KEY)||'[]');
-      var lis=document.querySelectorAll('#steplist li');
+      var KEY='oauthguide:v2:'+location.pathname.split('/').pop();
+      var lis=Array.prototype.slice.call(document.querySelectorAll('#steplist li'));
+      var valid={{}};
+      lis.forEach(function(li){{valid[li.getAttribute('data-step')]=true;}});
+      var raw=[];
+      try{{raw=JSON.parse(localStorage.getItem(KEY)||'[]');}}catch(e){{raw=[];}}
+      // keep only ids that still exist on this page (drops stale state from old builds)
+      var done=raw.filter(function(i){{return valid[i];}});
+      function save(){{localStorage.setItem(KEY,JSON.stringify(done));}}
       function paint(){{
-        var n=0;
+        var total=lis.length,n=0;
         lis.forEach(function(li){{
           var i=li.getAttribute('data-step');
           if(done.indexOf(i)>=0){{li.classList.add('sdone');n++;}}else{{li.classList.remove('sdone');}}
         }});
-        var total=lis.length;
         document.getElementById('prog-label').textContent=n+' of '+total+' done';
         document.getElementById('progfill').style.width=total?(100*n/total)+'%':'0';
-        document.getElementById('progdone').style.display=(n===total&&total>0)?'block':'none';
+        // done message ONLY when every current step is checked
+        document.getElementById('progdone').style.display=(total>0&&n===total)?'block':'none';
       }}
       window.tgStep=function(el){{
         var li=el.closest('li');var i=li.getAttribute('data-step');
         var p=done.indexOf(i);
         if(p>=0)done.splice(p,1);else done.push(i);
-        localStorage.setItem(KEY,JSON.stringify(done));paint();
+        save();paint();
       }};
-      paint();
+      save();paint();
     }})();
     </script>"""
     return shell(f'{g["app"]} OAuth guide', "", body)

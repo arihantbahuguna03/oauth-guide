@@ -43,8 +43,10 @@
     }
   ],
   "time": {
-    "hands_on": "Not stated; verification sensitive ~3-5 business days, restricted ~4-6 weeks plus audit",
-    "waiting": "3-5 business days for sensitive; 4-6 weeks plus audit duration for restricted scopes"
+    "hands_on": "30-45 min to configure the consent screen and client",
+    "hands_on_status": "estimated",
+    "waiting": "Restricted-scope verification can take several weeks; sensitive-scope timing is not stated in official docs",
+    "waiting_status": "estimated"
   },
   "have_ready": [
     "OAuth consent screen details (application name, logo, privacy policy, homepage)",

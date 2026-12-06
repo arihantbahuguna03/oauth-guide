@@ -14,7 +14,7 @@ Moderately straightforward: you self-serve register and configure in the Dev Das
 | write (protected customer data) | write_orders with protected customer data | 3 | Protected customer data approval before public use [c6, Sourced] |
 
 ## Time
-Hands-on work: Not stated in docs · Waiting for approval: Review waiting time not stated
+Hands-on work: Not stated in docs · Waiting for approval: App Store review time is not stated by Shopify
 
 ## Have ready first
 - Partner account

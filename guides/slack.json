@@ -45,7 +45,9 @@
   ],
   "time": {
     "hands_on": "Not stated explicitly in docs",
-    "waiting": "Preliminary review up to 10 business days; functional review up to 10 weeks for new submissions (6 weeks for updates)"
+    "hands_on_status": "estimated",
+    "waiting": "Preliminary review up to 10 business days; functional review up to 10 weeks for new submissions (6 weeks for updates)",
+    "waiting_status": "documented"
   },
   "have_ready": [
     "App fully functional and installable on a non-development workspace",

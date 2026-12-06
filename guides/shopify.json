@@ -63,7 +63,9 @@
   ],
   "time": {
     "hands_on": "Not stated in docs",
-    "waiting": "Review waiting time not stated"
+    "hands_on_status": "estimated",
+    "waiting": "App Store review time is not stated by Shopify",
+    "waiting_status": "unknown"
   },
   "have_ready": [
     "Partner account",

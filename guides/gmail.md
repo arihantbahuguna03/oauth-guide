@@ -12,7 +12,7 @@ Moderate difficulty: registering is self-serve, but using real Gmail data (read/
 | write | https://www.googleapis.com/auth/gmail.send, https://www.googleapis.com/auth/gmail.modify | 4 | Restricted-scope OAuth verification plus annual security assessment (CASA) [c4, Sourced] |
 
 ## Time
-Hands-on work: Not stated; verification sensitive ~3-5 business days, restricted ~4-6 weeks plus audit · Waiting for approval: 3-5 business days for sensitive; 4-6 weeks plus audit duration for restricted scopes
+Hands-on work: 30-45 min to configure the consent screen and client · Waiting for approval: Restricted-scope verification can take several weeks; sensitive-scope timing is not stated in official docs
 
 ## Have ready first
 - OAuth consent screen details (application name, logo, privacy policy, homepage)

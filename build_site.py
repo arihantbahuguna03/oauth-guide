@@ -111,16 +111,70 @@ def build_pipeline(rows):
 
 
 def build_accuracy():
-    path = DATA / "scorecard.md"
-    inner = (markdown.markdown(path.read_text(), extensions=["tables"]) if path.exists()
-             else "<h1>Evidence & accuracy</h1><p style='color:var(--muted)'>Run "
-                  "<code>python agent/scorecard.py report</code> after the hands-on setups to populate this.</p>")
-    style = ("<style>.doc{max-width:820px;margin:0 auto}.doc h1{font-size:28px;letter-spacing:-.02em}"
-             ".doc table{width:100%;border-collapse:collapse;font-size:13px;margin:14px 0}"
-             ".doc th,.doc td{border:1px solid var(--line);padding:8px 10px;text-align:left}"
-             ".doc th{background:var(--panel2);color:var(--muted)}.doc code{background:var(--panel2);"
-             "padding:1px 5px;border-radius:4px}</style>")
-    body = f"{style}<section><div class=wrap><div class=doc>{inner}</div></div></section>"
+    """Real evidence page built from every claim in every guide: what the agent
+    concluded, whether a second pass could confirm it against the source, and
+    what it corrected or could not verify."""
+    import datetime as _dt
+    guides = load_guides()
+    LABELW = {"sourced": "Sourced", "uncertain": "Uncertain", "verified": "Verified"}
+    total = supported = contradicted = unsupported = 0
+    rows_html = ""
+    for g in guides:
+        app = html.escape(g["app"])
+        for c in g.get("claims", []):
+            total += 1
+            chk = (c.get("check") or "not run").lower()
+            if chk == "supported": supported += 1
+            elif chk == "contradicted": contradicted += 1
+            elif chk == "unsupported": unsupported += 1
+            lab = LABELW.get(c.get("label"), "Uncertain")
+            verdict_cls = {"supported": "ok", "contradicted": "bad",
+                           "unsupported": "warn"}.get(chk, "warn")
+            note = html.escape(c.get("check_note", "") or "")
+            src = (f'<a href="{html.escape(c["source_url"])}" target=_blank>source</a>'
+                   if c.get("source_url") else '<span class=ns>no source</span>')
+            rows_html += (
+                f'<tr><td class=app>{app}</td>'
+                f'<td>{html.escape(c.get("text",""))}</td>'
+                f'<td><span class="pill {lab}">{lab}</span></td>'
+                f'<td><span class="vd {verdict_cls}">{html.escape(chk)}</span></td>'
+                f'<td class=note>{note or "&mdash;"}</td>'
+                f'<td>{src}</td></tr>'
+            )
+    pct = round(100 * supported / total) if total else 0
+    today = _dt.date.today().isoformat()
+    style = ("<style>.acc{max-width:980px;margin:0 auto}"
+             ".acc .mt{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:0;margin:20px 0;border:1px solid var(--line);border-right:0}"
+             ".acc .m{background:var(--panel);border-right:1px solid var(--line);padding:16px}"
+             ".acc .m b{display:block;font-size:26px;font-weight:700;letter-spacing:-.02em}"
+             ".acc .m span{color:var(--muted);font-family:var(--mono);font-size:10.5px;text-transform:uppercase;letter-spacing:.03em}"
+             ".acc table{width:100%;border-collapse:collapse;font-size:12.5px;margin-top:10px}"
+             ".acc th,.acc td{border:1px solid var(--line);padding:9px 11px;text-align:left;vertical-align:top}"
+             ".acc th{background:var(--panel2);color:var(--muted);font-family:var(--mono);font-size:11px;text-transform:uppercase;letter-spacing:.03em;font-weight:500}"
+             ".acc td.app{font-weight:600;white-space:nowrap}.acc td.note{color:var(--muted);max-width:280px}"
+             ".acc a{color:var(--accent)}.acc .ns{color:var(--muted2)}"
+             ".vd{font-family:var(--mono);font-size:10px;text-transform:uppercase;padding:2px 7px;border:1px solid;letter-spacing:.02em}"
+             ".vd.ok{color:#0a7d4b;border-color:#bfe8d4;background:#eefaf3}"
+             ".vd.bad{color:#b42318;border-color:#f3c0bb;background:#fdeeec}"
+             ".vd.warn{color:#9a6a00;border-color:#f0dfb0;background:#fdf6e3}"
+             ".acc .how{color:var(--muted);max-width:640px;line-height:1.6;margin:4px 0 2px}</style>")
+    metrics = (f'<div class=m><b>{total}</b><span>Claims checked</span></div>'
+               f'<div class=m><b>{supported}</b><span>Supported</span></div>'
+               f'<div class=m><b>{contradicted}</b><span>Contradicted</span></div>'
+               f'<div class=m><b>{unsupported}</b><span>Unsupported</span></div>'
+               f'<div class=m><b>{pct}%</b><span>Pass rate</span></div>')
+    body = f"""{style}<section><div class=wrap><div class=acc>
+      <p class=eyebrow>Evidence &amp; accuracy</p>
+      <h1 style="font-size:32px;letter-spacing:-.03em;margin:0 0 10px;font-weight:700">How much of this can be trusted</h1>
+      <p class=how>Each guide makes atomic claims. A second agent pass re-checks every claim against its cited source and
+      marks it supported, contradicted, or unsupported. Anything not supported is labelled Uncertain and is never allowed
+      to appear as a confident instruction or a guaranteed timeline. Checked on {today}.</p>
+      <div class=mt>{metrics}</div>
+      <table><tr><th>App</th><th>Claim</th><th>Label</th><th>Fact-check</th><th>What the check found</th><th>Source</th></tr>
+      {rows_html}</table>
+      <p class=how style="margin-top:18px">Not yet done: none of these three has been verified by a real hands-on setup attempt.
+      The next step in the pipeline is to run each setup by hand and upgrade confirmed claims from Sourced to Verified.</p>
+    </div></div></section>"""
     return rh.shell("Evidence & accuracy", "accuracy.html", body)
 
 
