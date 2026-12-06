@@ -1,0 +1,149 @@
+<!doctype html><html lang=en><head><meta charset=utf-8><style>
+:root{--bg:#0a0c11;--panel:#12151d;--panel2:#161a23;--line:#232935;--line2:#2d3545;
+--ink:#eceff4;--muted:#949cad;--muted2:#626b7e;--accent:#6ea8fe;--accent2:#a78bfa;
+--green:#34d399;--amber:#fbbf24;}
+*{box-sizing:border-box;margin:0;padding:0}
+::selection{background:var(--accent);color:#06101f}
+html,body{height:100%}
+body{background:var(--bg);color:var(--ink);font:14px/1.5 ui-sans-serif,-apple-system,"Segoe UI",Inter,sans-serif;overflow:hidden}
+#stage{position:relative;width:100%;height:100%;overflow:hidden}
+.scene{position:absolute;inset:0;padding:26px 30px 70px;opacity:0;transition:opacity .4s;overflow:hidden}
+.scene.on{opacity:1}
+#cur{position:absolute;width:20px;height:20px;z-index:50;left:50%;top:60%;
+transition:left .9s cubic-bezier(.4,0,.2,1),top .9s cubic-bezier(.4,0,.2,1);pointer-events:none}
+#cur svg{filter:drop-shadow(0 2px 3px rgba(0,0,0,.5))}
+#cur.click:after{content:"";position:absolute;left:-6px;top:-6px;width:30px;height:30px;border-radius:99px;
+border:2px solid var(--accent);animation:ping .5s ease-out}
+@keyframes ping{from{transform:scale(.3);opacity:.9}to{transform:scale(1.3);opacity:0}}
+.logo{font-weight:700;font-size:15px;margin-bottom:20px}.logo span{color:var(--accent)}
+h1{font-size:23px;letter-spacing:-.02em;margin-bottom:14px;max-width:520px;line-height:1.2}
+.nav{position:absolute;top:26px;right:30px;font-size:12px;color:var(--muted2)}
+.nav b{color:var(--ink)}.nav span{margin-left:16px}
+.srch{display:flex;gap:8px;max-width:440px}
+.srch .box{flex:1;background:var(--panel);border:1px solid var(--line2);border-radius:9px;padding:11px 13px;color:var(--muted2)}
+.srch .box b{color:var(--ink);font-weight:400}
+.srch .go{background:var(--accent);color:#06101f;border-radius:9px;padding:11px 16px;font-weight:600}
+.cards{display:grid;grid-template-columns:repeat(3,1fr);gap:11px;margin-top:20px}
+.c{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px;transition:border-color .25s,transform .25s}
+.c.hot{border-color:var(--accent);transform:translateY(-3px)}
+.c .t{display:flex;justify-content:space-between;align-items:center;margin-bottom:7px}
+.c h3{font-size:15px}.c .tag{font-size:9.5px;font-weight:600;padding:2px 7px;border-radius:99px}
+.tag.live{background:rgba(52,211,153,.14);color:#6ee7b7}.tag.gap{background:rgba(251,191,36,.14);color:#fcd34d}
+.c p{font-size:11px;color:var(--muted);line-height:1.45;margin-bottom:10px;min-height:46px}
+.lv{display:flex;gap:7px;border-top:1px solid var(--line);padding-top:9px}
+.lv .b{font-size:9px;color:var(--muted2)}
+.pin{display:inline-flex;align-items:center;justify-content:center;width:16px;height:16px;border-radius:5px;font-size:9px;font-weight:700;color:#06101f;margin-top:3px}
+.gtitle{font-size:21px;letter-spacing:-.02em;margin-bottom:4px}
+.gmeta{font-size:11px;color:var(--muted2);margin-bottom:14px}
+.verdict{background:var(--panel2);border:1px solid var(--line);border-left:3px solid var(--accent);border-radius:10px;padding:11px 13px;font-size:12.5px;margin-bottom:16px}
+.phead{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:8px}
+.phead .lbl{font-size:10.5px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted2);font-weight:600}
+.phead .cnt{font-size:12.5px;font-weight:600}
+.bar{height:6px;background:var(--panel);border:1px solid var(--line);border-radius:99px;overflow:hidden;margin-bottom:14px}
+.fill{height:100%;width:0;background:linear-gradient(90deg,var(--accent),var(--accent2));transition:width .5s}
+.step{display:flex;gap:10px;align-items:flex-start;padding:8px 0;border-bottom:1px solid var(--line);font-size:12px}
+.ck{flex-shrink:0;width:21px;height:21px;border:1.5px solid var(--line2);border-radius:7px;background:var(--panel);display:flex;align-items:center;justify-content:center;transition:all .25s}
+.step.done .ck{background:var(--accent);border-color:var(--accent)}
+.step.done .ck:after{content:"\2713";color:#06101f;font-size:12px;font-weight:800}
+.step.done .tx{opacity:.5;text-decoration:line-through}
+.who{font-size:9px;font-weight:700;padding:1px 6px;border-radius:4px;margin-right:7px}
+.who.ag{background:rgba(167,139,250,.16);color:#c4b5fd}.who.yo{background:rgba(110,168,254,.16);color:#93c5fd}
+.ev{width:100%;border-collapse:collapse;font-size:11px;margin-top:8px}
+.ev th,.ev td{border:1px solid var(--line);padding:6px 8px;text-align:left}
+.ev th{background:var(--panel2);color:var(--muted)}
+.pill{font-size:9.5px;font-weight:600;padding:1px 6px;border-radius:5px}
+.pill.S{background:rgba(110,168,254,.14);color:#93c5fd}.pill.U{background:rgba(251,191,36,.14);color:#fcd34d}
+.ok{color:var(--green)}.no{color:var(--amber)}
+.eyebrow{font-size:10.5px;text-transform:uppercase;letter-spacing:.08em;color:var(--muted2);font-weight:600;margin-bottom:12px}
+.mt{display:grid;grid-template-columns:repeat(4,1fr);gap:9px;margin:4px 0 16px}
+.mt .m{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:12px}
+.mt .m b{display:block;font-size:20px;letter-spacing:-.02em}.mt .m span{color:var(--muted);font-size:10.5px}
+.pt{width:100%;border-collapse:collapse;font-size:10.5px}
+.pt th,.pt td{border:1px solid var(--line);padding:5px 7px;text-align:left}
+.pt th{background:var(--panel2);color:var(--muted)}
+/* help-bot mock */
+.hbbtn{position:absolute;right:28px;bottom:76px;width:42px;height:42px;border-radius:99px;background:var(--accent);color:#06101f;font-size:20px;font-weight:700;display:flex;align-items:center;justify-content:center;box-shadow:0 6px 20px rgba(0,0,0,.4)}
+.hbpanel{position:absolute;right:28px;bottom:128px;width:300px;background:var(--panel);border:1px solid var(--line2);border-radius:14px;overflow:hidden;opacity:0;transform:translateY(8px);transition:all .3s}
+.hbpanel.show{opacity:1;transform:none}
+.hbh{padding:11px 14px;border-bottom:1px solid var(--line);font-weight:600;font-size:13px}
+.hblog{padding:12px 14px;display:flex;flex-direction:column;gap:8px;font-size:12px}
+.hb-b{background:var(--panel2);border:1px solid var(--line);border-radius:9px;padding:8px 10px;align-self:flex-start;max-width:90%}
+.hb-u{background:var(--accent);color:#06101f;border-radius:9px;padding:8px 10px;align-self:flex-end;max-width:90%;font-weight:500}
+
+.cap{position:absolute;left:30px;bottom:22px;right:30px;font-size:13px;color:var(--muted);background:rgba(10,12,17,.7);padding:8px 0}
+.cap b{color:var(--ink);font-weight:600}
+</style></head><body><div id=stage>
+  <div id=cur><svg width=20 height=20 viewBox="0 0 20 20"><path d="M2 2l6 14 2.5-5.5L16 8z" fill="#fff" stroke="#06101f" stroke-width="1"/></svg></div>
+  <div class="scene" id=s1>
+    <div class=logo>oauth<span>.guide</span></div>
+    <h1>Know what it takes to get an app's OAuth approved, before you start.</h1>
+    <div class=srch><div class="box" id=sbox><b>&nbsp;</b></div><div class=go>Generate guide</div></div>
+    
+    <div class=cards>
+      <div class="c" id=cGmail><div class=t><h3>Gmail</h3><span class="tag live">Composio managed</span></div>
+        <p>Sign-in is instant, but reading mail needs restricted-scope verification and a yearly audit.</p>
+        <div class=lv><div class=b>SIGN-IN<br><span class=pin style="background:var(--green)">1</span></div>
+        <div class=b>READ<br><span class=pin style="background:#fb923c">4</span></div>
+        <div class=b>WRITE<br><span class=pin style="background:#fb923c">4</span></div></div></div>
+      <div class="c" id=cShop><div class=t><h3>Shopify</h3><span class="tag gap">Supply gap</span></div>
+        <p>Free to build on a dev store; real orders and customer data need App Store review.</p>
+        <div class=lv><div class=b>SIGN-IN<br><span class=pin style="background:var(--green)">1</span></div>
+        <div class=b>READ<br><span class=pin style="background:var(--green)">1</span></div>
+        <div class=b>WRITE<br><span class=pin style="background:var(--green)">1</span></div></div></div>
+      <div class=c><div class=t><h3>Slack</h3><span class="tag live">Composio managed</span></div>
+        <p>Build in your workspace in minutes; going public needs Slack's review.</p>
+        <div class=lv><div class=b>SIGN-IN<br><span class=pin style="background:var(--green)">1</span></div>
+        <div class=b>READ<br><span class=pin style="background:#a3e635">2</span></div>
+        <div class=b>WRITE<br><span class=pin style="background:#a3e635">2</span></div></div></div>
+    </div>
+    <div class=cap><b>Look up any app.</b> Each guide rates sign-in, read and write separately.</div>
+  </div>
+  <div class="scene" id=s2>
+    <div class=gtitle>Gmail</div>
+    <div class=gmeta>Portal: console.cloud.google.com &middot; Composio managed: Yes</div>
+    <div class=verdict>Sign-in is instant, but read and write use restricted scopes that need Google verification plus a yearly security assessment.</div>
+    <div class=phead><span class=lbl>Your progress</span><span class=cnt id=cnt>0 of 4 done</span></div>
+    <div class=bar><div class=fill id=fill></div></div>
+    <div class="step" id=st0><div class=ck></div><div class=tx><span class="who yo">You</span>Create a Google Cloud project and open the OAuth consent screen</div></div>
+    <div class="step" id=st1><div class=ck></div><div class=tx><span class="who ag">Agent</span>Classify each scope as basic, sensitive or restricted</div></div>
+    <div class="step" id=st2><div class=ck></div><div class=tx><span class="who yo">You</span>Test with up to 100 users before verification</div></div>
+    <div class="step" id=st3><div class=ck></div><div class=tx><span class="who yo">You</span>Submit for verification; restricted scopes add a security audit</div></div>
+    <div class=cap><b>Follow the steps and tick them off.</b> Agent does the research; you do the logins.</div>
+  </div>
+  <div class="scene" id=s3>
+    <div class=gtitle>Gmail &middot; evidence</div>
+    <div class=gmeta>Every claim is sourced, then fact-checked by a second agent pass.</div>
+    <table class=ev><tr><th>Claim</th><th>Label</th><th>Fact-check</th></tr>
+      <tr><td>OpenID sign-in is self-serve</td><td><span class="pill S">Sourced</span></td><td class=ok>supported</td></tr>
+      <tr><td>gmail.readonly is a restricted scope</td><td><span class="pill S">Sourced</span></td><td class=ok>supported</td></tr>
+      <tr><td>Unverified apps capped at 100 users for the project lifetime</td><td><span class="pill S">Sourced</span></td><td class=ok>supported</td></tr>
+      <tr><td>gmail.send verification takes 3 days</td><td><span class="pill U">Uncertain</span></td><td class=no>downgraded</td></tr>
+    </table>
+    <div class=cap><b>Judgment about evidence.</b> Anything the checker can't confirm is flagged, not hidden.</div>
+  </div>
+</div>
+<script>
+var cur=document.getElementById('cur');
+function moveTo(sel,ox){var el=document.querySelector(sel);if(!el)return;var r=el.getBoundingClientRect();
+  cur.style.left=(r.left+(ox!=null?ox:r.width/2))+'px';cur.style.top=(r.top+r.height/2)+'px';}
+function click(){cur.classList.remove('click');void cur.offsetWidth;cur.classList.add('click');}
+function show(id){['s1','s2','s3'].forEach(function(s){document.getElementById(s).classList.toggle('on',s===id);});}
+function type(t){var b=document.querySelector('#sbox b');b.textContent='';var i=0;
+  (function x(){if(i<=t.length){b.textContent=t.slice(0,i)||' ';i++;setTimeout(x,70);}})();}
+var T=[];function at(ms,fn){T.push(setTimeout(fn,ms));}
+function run(){T.forEach(clearTimeout);T=[];show('s1');document.querySelector('#sbox b').innerHTML='&nbsp;';
+  ['st0','st1','st2','st3'].forEach(function(s){document.getElementById(s).classList.remove('done');});
+  document.getElementById('fill').style.width='0';document.getElementById('cnt').textContent='0 of 4 done';
+  document.getElementById('cGmail').classList.remove('hot');cur.style.left='55%';cur.style.top='70%';
+  at(600,function(){moveTo('#sbox',30);});at(1500,function(){click();type('Gmail');});
+  at(3200,function(){moveTo('.go');});at(3900,click);
+  at(4400,function(){moveTo('#cGmail');document.getElementById('cGmail').classList.add('hot');});
+  at(5300,click);at(5900,function(){show('s2');cur.style.left='-40px';});
+  ['st0','st1','st2','st3'].forEach(function(id,k){
+    at(6800+k*900,function(){moveTo('#'+id+' .ck');});
+    at(7150+k*900,function(){click();document.getElementById(id).classList.add('done');
+      document.getElementById('cnt').textContent=(k+1)+' of 4 done';
+      document.getElementById('fill').style.width=(25*(k+1))+'%';});});
+  at(11400,function(){show('s3');cur.style.left='-40px';});at(15200,run);}
+window.onload=run;
+</script></body></html>
