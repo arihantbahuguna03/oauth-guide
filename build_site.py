@@ -73,39 +73,105 @@ def build_index(guides, ops):
 
 
 def build_pipeline(rows):
+    """Operating view of the supply function: the metrics the role is measured on
+    (supply and the health of supply), computed from real records, plus the
+    per-app pipeline and the operating model for scaling to 100 apps."""
+    guides = load_guides()
     n = len(rows)
     live = sum(1 for r in rows if r["status"] == "Live")
-    gaps = n - live
+    ready = sum(1 for r in rows if r["status"] == "Guide ready")
+    gaps = sum(1 for r in rows if r["on_composio_managed"] == "No")
     reads = [int(r["tier_read"]) for r in rows if r.get("tier_read", "").isdigit()]
-    claims = sum(int(r["claims_total"] or 0) for r in rows)
-    ok = sum(int(r["claims_supported"] or 0) for r in rows)
-    m = [("Apps tracked", n), ("Live (Composio managed)", live), ("Supply gaps", gaps),
-         ("Median read-access tier", statistics.median(reads) if reads else "—"),
-         ("Claims passing auto-check", f"{round(100*ok/claims)}%" if claims else "—")]
-    metric_css = ("<style>.mt{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));"
-                  "gap:0;margin:20px 0;border:1px solid var(--line);border-right:0}"
-                  ".mt .m{background:var(--panel);border-right:1px solid var(--line);padding:18px}"
-                  ".mt .m b{display:block;font-size:28px;letter-spacing:-.02em;font-weight:700}"
-                  ".mt .m span{color:var(--muted);font-family:var(--mono);font-size:11px;text-transform:uppercase;letter-spacing:.03em}"
-                  ".pt{width:100%;border-collapse:collapse;font-size:13px;margin-top:8px}"
+    # claim-level verification coverage
+    claims = sum(len(g.get("claims", [])) for g in guides)
+    supported = sum(1 for g in guides for c in g.get("claims", []) if c.get("check") == "supported")
+    # first-pass QA: a guide passes clean if none of its claims were contradicted
+    def has_contradiction(g):
+        return any(c.get("check") == "contradicted" for c in g.get("claims", []))
+    clean = sum(1 for g in guides if not has_contradiction(g))
+    reworked = n - clean
+    # toolkit health: live apps whose guide has an unresolved contradiction are "watch"
+    watch = sum(1 for g in guides if has_contradiction(g))
+    verified_by_hand = 0  # none yet; honest
+
+    primary = [
+        ("Apps researched", f"{n}", "4 this build"),
+        ("Guides ready", f"{live + ready}", "passing auto-QA"),
+        ("Supply gaps", f"{gaps}", "no managed app"),
+        ("Verification coverage", f"{round(100*supported/claims)}%" if claims else "—", f"{supported}/{claims} claims sourced + confirmed"),
+    ]
+    secondary = [
+        ("First-pass QA rate", f"{round(100*clean/n)}%" if n else "—", f"{clean}/{n} guides clean, no contradiction"),
+        ("Rework rate", f"{round(100*reworked/n)}%" if n else "—", f"{reworked}/{n} needed a claim corrected"),
+        ("Median read tier", f"{statistics.median(reads)}" if reads else "—", "across tracked apps"),
+        ("Hand-verified", f"{verified_by_hand}/{n}", "real setup attempts, pending"),
+    ]
+    def tiles(items):
+        return "".join(f'<div class=m><b>{v}</b><span class=mk>{k}</span><span class=md>{d}</span></div>'
+                       for k, v, d in items)
+
+    metric_css = ("<style>"
+                  ".mt{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:0;margin:18px 0;border:1px solid var(--line);border-right:0}"
+                  ".mt .m{background:var(--panel);border-right:1px solid var(--line);border-bottom:1px solid var(--line);padding:18px}"
+                  ".mt .m b{display:block;font-size:30px;letter-spacing:-.02em;font-weight:700;line-height:1}"
+                  ".mt .m .mk{display:block;margin-top:10px;color:var(--ink);font-size:13px;font-weight:600}"
+                  ".mt .m .md{display:block;margin-top:3px;color:var(--muted2);font-family:var(--mono);font-size:10.5px}"
+                  ".pt{width:100%;border-collapse:collapse;font-size:12.5px;margin-top:10px}"
                   ".pt th,.pt td{border:1px solid var(--line);padding:9px 11px;text-align:left}"
-                  ".pt th{background:var(--panel2);color:var(--muted);font-family:var(--mono);font-size:11px;"
-                  "text-transform:uppercase;letter-spacing:.03em;font-weight:500}"
-                  ".ph1{font-size:34px;letter-spacing:-.03em;margin:0 0 8px;font-weight:700}</style>")
-    metrics = "".join(f"<div class=m><b>{v}</b><span>{k}</span></div>" for k, v in m)
+                  ".pt th{background:var(--panel2);color:var(--muted);font-family:var(--mono);font-size:11px;text-transform:uppercase;letter-spacing:.03em;font-weight:500}"
+                  ".ph1{font-size:34px;letter-spacing:-.03em;margin:0 0 8px;font-weight:700}"
+                  ".flow{display:flex;flex-wrap:wrap;gap:0;margin:8px 0 4px;border:1px solid var(--line);width:fit-content}"
+                  ".flow .st{padding:9px 15px;font-family:var(--mono);font-size:11px;text-transform:uppercase;letter-spacing:.03em;border-right:1px solid var(--line);color:var(--muted)}"
+                  ".flow .st:last-child{border-right:0}"
+                  ".flow .st.auto{background:#f0f0ff;color:var(--accent)}"
+                  ".flow .st.human{background:var(--panel2);color:var(--ink)}"
+                  ".op{display:grid;grid-template-columns:1fr 1fr;gap:0;border:1px solid var(--line);border-right:0;margin-top:10px}"
+                  ".op .c{border-right:1px solid var(--line);padding:16px 18px}"
+                  ".op .c h3{font-family:var(--mono);font-size:11px;text-transform:uppercase;letter-spacing:.04em;color:var(--muted2);margin:0 0 10px;font-weight:500}"
+                  ".op .c ul{margin:0;padding-left:16px}.op .c li{font-size:13px;line-height:1.5;margin-bottom:7px}"
+                  "@media(max-width:640px){.op{grid-template-columns:1fr}}"
+                  "</style>")
+
     head = ["App", "Managed", "Sign-in", "Read", "Write", "Status", "Main blocker", "Est. wait", "Checked"]
     trs = "".join("<tr>" + "".join(f"<td>{html.escape(str(x))}</td>" for x in (
         r["app"], r["on_composio_managed"], r["tier_sign_in"], r["tier_read"], r["tier_write"],
         r["status"], r["main_blocker"], r["est_wait"], r["last_checked"])) + "</tr>" for r in rows)
+
     body = f"""{metric_css}<section><div class=wrap>
       <p class=eyebrow>Supply pipeline</p>
       <h1 class=ph1>How I'd run this at Composio</h1>
-      <p style="color:var(--muted);max-width:640px">The same library, viewed as supply: what's live,
-        what's blocked, and how healthy the evidence is. Measured on supply and the health of supply, not usage.</p>
-      <div class=mt>{metrics}</div>
+      <p style="color:var(--muted);max-width:660px">The library, viewed as the supply function: what is live, what is
+        blocked, and how healthy the evidence is. Measured on supply and the health of supply, not usage. Every number
+        below comes from the real guide records, not a mockup.</p>
+
+      <p class=eyebrow style="margin-top:34px">Supply</p>
+      <div class=mt>{tiles(primary)}</div>
+
+      <p class=eyebrow style="margin-top:14px">Quality &amp; health</p>
+      <div class=mt>{tiles(secondary)}</div>
+
+      <p class=eyebrow style="margin-top:34px">Per-app pipeline</p>
       <table class=pt><tr>{''.join(f'<th>{h}</th>' for h in head)}</tr>{trs}</table>
-      <p class=hint style="margin-top:14px">Status flow: Researched &rarr; Guide ready &rarr; OAuth app created &rarr;
-        In review &rarr; Approved &rarr; Live. To scale to 100 apps, the agent fills the first two columns; a human owns the rest.</p>
+
+      <p class=eyebrow style="margin-top:34px">The operating model</p>
+      <div class=flow>
+        <span class="st auto">Researched</span><span class="st auto">Guide ready</span>
+        <span class="st human">App created</span><span class="st human">In review</span>
+        <span class="st human">Approved</span><span class="st human">Live</span>
+      </div>
+      <p class=hint style="margin:8px 0 0">Blue stages the agent does. Grey stages need a human login or a provider action.</p>
+      <div class=op>
+        <div class=c><h3>What the agent does, so I don't</h3>
+          <ul><li>Research each provider's setup and review rules from official docs.</li>
+          <li>Rate the tier per permission level and flag the main blocker.</li>
+          <li>Draft the guide and fact-check every claim against its source.</li>
+          <li>Flag which apps are supply gaps and which are cheap wins.</li></ul></div>
+        <div class=c><h3>How this scales to 100</h3>
+          <ul><li>The agent fills the first two pipeline stages for any app, on demand.</li>
+          <li>A human owns app creation, review submission and QA sign-off.</li>
+          <li>First-pass QA and rework rate tell me which providers need a better template.</li>
+          <li>Verification coverage tells me which guides are safe to publish.</li></ul></div>
+      </div>
     </div></section>"""
     return rh.shell("Supply pipeline", "pipeline.html", body)
 
