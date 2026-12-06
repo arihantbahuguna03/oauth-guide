@@ -233,6 +233,7 @@ def build_accuracy():
             )
     pct = round(100 * supported / total) if total else 0
     today = _dt.date.today().isoformat()
+    n_guides = len(guides)
     style = ("<style>.acc{max-width:980px;margin:0 auto}"
              ".acc .mt{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:0;margin:20px 0;border:1px solid var(--line);border-right:0}"
              ".acc .m{background:var(--panel);border-right:1px solid var(--line);padding:16px}"
@@ -262,7 +263,7 @@ def build_accuracy():
       <div class=mt>{metrics}</div>
       <table><tr><th>App</th><th>Claim</th><th>Label</th><th>Fact-check</th><th>What the check found</th><th>Source</th></tr>
       {rows_html}</table>
-      <p class=how style="margin-top:18px">Not yet done: none of these three has been verified by a real hands-on setup attempt.
+      <p class=how style="margin-top:18px">Not yet done: none of these {n_guides} guides has been verified by a real hands-on setup attempt yet.
       The next step in the pipeline is to run each setup by hand and upgrade confirmed claims from Sourced to Verified.</p>
     </div></div></section>"""
     return rh.shell("Evidence & accuracy", "accuracy.html", body)
