@@ -179,6 +179,17 @@ section{padding:52px 0}
 .ghead{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:10px}
 .dlbtn{background:#fff;border:1px solid var(--line2);color:var(--ink);font-family:var(--mono);font-size:11px;text-transform:uppercase;letter-spacing:.03em;padding:6px 12px;cursor:pointer}
 .dlbtn:hover{background:var(--ink);color:#fff}
+.sahead{display:flex;flex-direction:column;gap:3px;margin-bottom:10px}
+.sanote{color:var(--muted);font-size:12.5px;line-height:1.5;max-width:620px}
+.satable{width:100%;border-collapse:collapse;font-size:13px;margin-top:4px}
+.satable th,.satable td{border:1px solid var(--line);padding:9px 11px;text-align:left;vertical-align:top}
+.satable th{background:var(--panel2);color:var(--muted);font-family:var(--mono);font-size:10.5px;text-transform:uppercase;letter-spacing:.03em;font-weight:500}
+.satable td.sa-l{font-weight:600;white-space:nowrap}
+.satable td.sa-d{color:var(--muted)}
+.satable code{font-family:var(--mono);font-size:11.5px;color:var(--ink)}
+.sa-b{font-family:var(--mono);font-size:10px;text-transform:uppercase;letter-spacing:.02em;padding:2px 7px;border:1px solid;white-space:nowrap}
+.sa-b.done{color:#0a7d4b;border-color:#bfe8d4;background:#eefaf3}
+.sa-b.human{color:#9a6a00;border-color:#f0dfb0;background:#fdf6e3}
 .genbar{border:1px solid #eab308;background:#fffbeb;padding:14px 18px;margin:0 0 24px}
 .gbrow{display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap}
 .gbh{font-family:var(--mono);font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:#92600a;margin-bottom:5px}
@@ -450,6 +461,62 @@ def time_badge(status, value):
     return '<span class="tbadge unk">Not documented</span>'
 
 
+def setup_attempt_block(g, managed):
+    """The agent's attempt to walk the setup, honestly labelled: what it could
+    determine from the provider's docs vs. what needs a human login/credentials.
+    This answers the brief's 'attempt as much of the setup as practical' without
+    claiming the agent performed actions it only researched."""
+    portal = g.get("developer_portal_url", "")
+    # pull the first real scope examples the agent found
+    scopes = []
+    for pl in g.get("permission_levels", []):
+        for sc in (pl.get("example_scopes") or []):
+            # keep things that look like real scope tokens, not descriptive placeholders
+            if sc and sc not in scopes and " " not in sc.strip():
+                scopes.append(sc)
+    scopes = scopes[:4]
+    # does any tier need review/approval?
+    tiers = [p.get("tier", 1) for p in g.get("permission_levels", [])]
+    needs_review = any((t or 1) >= 2 for t in tiers)
+    managed_yes = str(managed).lower().startswith("y")
+
+    def row(label, status, detail):
+        # status: 'done' (agent determined it) or 'human' (needs credentials)
+        badge = ('<span class="sa-b done">Agent determined</span>' if status == "done"
+                 else '<span class="sa-b human">Needs human login</span>')
+        return (f'<tr><td class=sa-l>{html.escape(label)}</td>'
+                f'<td>{badge}</td><td class=sa-d>{detail}</td></tr>')
+
+    portal_cell = (f'<code>{html.escape(portal)}</code>' if portal
+                   else 'Not found in docs')
+    scope_cell = (", ".join(f'<code>{html.escape(x)}</code>' for x in scopes)
+                  if scopes else 'None identified')
+    review_cell = ('A review or verification step applies before external users can connect.'
+                   if needs_review else 'No provider review needed for basic use.')
+    composio_cell = ('Composio runs a managed app for this, so for basic use you connect through '
+                     'Composio with no credentials of your own.' if managed_yes else
+                     'No managed app: add your own client ID and secret to Composio as a custom auth config.')
+
+    rows = (
+        row("1. Find the developer portal", "done", portal_cell) +
+        row("2. Identify the app-creation flow", "done",
+            "The steps below are drawn from the provider's official docs.") +
+        row("3. Determine the redirect URI", "human",
+            "The redirect URI is yours to set when you create the app; it depends on your own callback.") +
+        row("4. Identify required scopes", "done", scope_cell) +
+        row("5. Check for an approval / verification gate", "done", review_cell) +
+        row("6. Where credentials go in Composio", "done", composio_cell) +
+        row("7. What could not be completed without a human", "human",
+            "Creating the app, signing in, and submitting any review require a human login and are left to you.")
+    )
+    return (
+        '<div class=gsec><div class=sahead><h2>Agent setup attempt</h2>'
+        '<span class=sanote>What the agent could work out from the docs, and where a human login is required. '
+        'The agent researches and reports; it does not log in or submit anything.</span></div>'
+        f'<table class=satable><tr><th>Step</th><th>Status</th><th>What the agent found</th></tr>{rows}</table></div>'
+    )
+
+
 def guide_page(g, managed):
     pls = g.get("permission_levels", [])
     by = {p.get("level"): p for p in pls}
@@ -501,6 +568,8 @@ def guide_page(g, managed):
             '<div class=gbp>This guide was generated by the agent and added to the library.</div></div>'
             '</div></div>'
         )
+
+    setup_attempt = setup_attempt_block(g, managed)
     t = g.get("time", {})
     steps = ""
     for idx, s in enumerate(g.get("steps", [])):
@@ -546,6 +615,7 @@ def guide_page(g, managed):
           <span class=chip><span class=cl>Hands-on work</span><b>{html.escape(t.get("hands_on","not stated"))}</b>{time_badge(t.get("hands_on_status"), t.get("hands_on",""))}</span>
           <span class=chip><span class=cl>Waiting on approval</span><b>{html.escape(t.get("waiting","not stated"))}</b>{time_badge(t.get("waiting_status"), t.get("waiting",""))}</span>
         </div></div>
+      {setup_attempt}
       {"<div class=gsec><h2>Have ready before you start</h2><ul class=bul>"+have+"</ul></div>" if have else ""}
       <div class=gsec><div class=stephead><h2>Your progress</h2>
         <span id=prog-label class=muted>0 of {len(g.get("steps",[]))} done</span></div>

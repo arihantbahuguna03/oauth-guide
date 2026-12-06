@@ -86,6 +86,17 @@ section{padding:52px 0}
 .ghead{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:10px}
 .dlbtn{background:#fff;border:1px solid var(--line2);color:var(--ink);font-family:var(--mono);font-size:11px;text-transform:uppercase;letter-spacing:.03em;padding:6px 12px;cursor:pointer}
 .dlbtn:hover{background:var(--ink);color:#fff}
+.sahead{display:flex;flex-direction:column;gap:3px;margin-bottom:10px}
+.sanote{color:var(--muted);font-size:12.5px;line-height:1.5;max-width:620px}
+.satable{width:100%;border-collapse:collapse;font-size:13px;margin-top:4px}
+.satable th,.satable td{border:1px solid var(--line);padding:9px 11px;text-align:left;vertical-align:top}
+.satable th{background:var(--panel2);color:var(--muted);font-family:var(--mono);font-size:10.5px;text-transform:uppercase;letter-spacing:.03em;font-weight:500}
+.satable td.sa-l{font-weight:600;white-space:nowrap}
+.satable td.sa-d{color:var(--muted)}
+.satable code{font-family:var(--mono);font-size:11.5px;color:var(--ink)}
+.sa-b{font-family:var(--mono);font-size:10px;text-transform:uppercase;letter-spacing:.02em;padding:2px 7px;border:1px solid;white-space:nowrap}
+.sa-b.done{color:#0a7d4b;border-color:#bfe8d4;background:#eefaf3}
+.sa-b.human{color:#9a6a00;border-color:#f0dfb0;background:#fdf6e3}
 .genbar{border:1px solid #eab308;background:#fffbeb;padding:14px 18px;margin:0 0 24px}
 .gbrow{display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap}
 .gbh{font-family:var(--mono);font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:#92600a;margin-bottom:5px}
@@ -218,6 +229,7 @@ footer{border-top:1px solid var(--line);color:var(--muted2);font-family:var(--mo
           <span class=chip><span class=cl>Hands-on work</span><b>Not stated explicitly in docs</b><span class="tbadge est">Estimated, not guaranteed</span></span>
           <span class=chip><span class=cl>Waiting on approval</span><b>Preliminary review up to 10 business days; functional review up to 10 weeks for new submissions (6 weeks for updates)</b><span class="tbadge doc">From docs</span></span>
         </div></div>
+      <div class=gsec><div class=sahead><h2>Agent setup attempt</h2><span class=sanote>What the agent could work out from the docs, and where a human login is required. The agent researches and reports; it does not log in or submit anything.</span></div><table class=satable><tr><th>Step</th><th>Status</th><th>What the agent found</th></tr><tr><td class=sa-l>1. Find the developer portal</td><td><span class="sa-b done">Agent determined</span></td><td class=sa-d><code>https://api.slack.com/apps</code></td></tr><tr><td class=sa-l>2. Identify the app-creation flow</td><td><span class="sa-b done">Agent determined</span></td><td class=sa-d>The steps below are drawn from the provider's official docs.</td></tr><tr><td class=sa-l>3. Determine the redirect URI</td><td><span class="sa-b human">Needs human login</span></td><td class=sa-d>The redirect URI is yours to set when you create the app; it depends on your own callback.</td></tr><tr><td class=sa-l>4. Identify required scopes</td><td><span class="sa-b done">Agent determined</span></td><td class=sa-d><code>openid</code>, <code>email</code>, <code>profile</code>, <code>channels:read</code></td></tr><tr><td class=sa-l>5. Check for an approval / verification gate</td><td><span class="sa-b done">Agent determined</span></td><td class=sa-d>A review or verification step applies before external users can connect.</td></tr><tr><td class=sa-l>6. Where credentials go in Composio</td><td><span class="sa-b done">Agent determined</span></td><td class=sa-d>Composio runs a managed app for this, so for basic use you connect through Composio with no credentials of your own.</td></tr><tr><td class=sa-l>7. What could not be completed without a human</td><td><span class="sa-b human">Needs human login</span></td><td class=sa-d>Creating the app, signing in, and submitting any review require a human login and are left to you.</td></tr></table></div>
       <div class=gsec><h2>Have ready before you start</h2><ul class=bul><li>App fully functional and installable on a non-development workspace</li><li>Test account credentials for your service (or free trial)</li><li>Demo video showing full install, OAuth flow, setup, usage, uninstall</li><li>App listing information and documentation</li><li>Security &amp; compliance information for Marketplace listing</li></ul></div>
       <div class=gsec><div class=stephead><h2>Your progress</h2>
         <span id=prog-label class=muted>0 of 8 done</span></div>
